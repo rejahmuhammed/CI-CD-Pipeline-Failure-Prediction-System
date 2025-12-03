@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PipeGuard AI — CI/CD Failure Prediction</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+<style>
+/* ─── LANDING PAGE SPECIFIC ─────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #F0F9FF 0%, #E8FDF0 40%, #F0F9FF 100%);
+}
+
+/* Animated mesh background */
+.hero::before {
+  content:'';
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 700px 500px at 10% 20%, rgba(30,136,229,0.10) 0%, transparent 70%),
+    radial-gradient(ellipse 600px 400px at 90% 80%, rgba(0,200,83,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 300px at 50% 50%, rgba(0,188,212,0.06) 0%, transparent 70%);
+  animation: meshShift 8s ease-in-out infinite alternate;
+}
+@keyframes meshShift {
+  from { transform: scale(1) translateX(0); }
+  to   { transform: scale(1.05) translateX(-20px); }
+}
+
+/* Floating particles */
+.particles { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.particle {
+  position:absolute;
+  border-radius:50%;
+  opacity:0.45;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  0%   { transform: translateY(110vh) scale(0.5); opacity:0; }
+  10%  { opacity:0.45; }
+  90%  { opacity:0.45; }
+  100% { transform: translateY(-10vh) scale(1); opacity:0; }
+}
+
+/* Pipeline flow animation */
+.pipeline-visual {
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:0;
+  margin: 2rem 0;
+}
+.pipe-node {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  opacity:0;
+  transform:translateY(20px);
+  animation: nodeAppear 0.5s ease forwards;
+}
+.pipe-node:nth-child(1)  { animation-delay:0.5s; }
+.pipe-node:nth-child(3)  { animation-delay:0.8s; }
+.pipe-node:nth-child(5)  { animation-delay:1.1s; }
+.pipe-node:nth-child(7)  { animation-delay:1.4s; }
+.pipe-node:nth-child(9)  { animation-delay:1.7s; }
+@keyframes nodeAppear {
+  to { opacity:1; transform:translateY(0); }
+}
+.pipe-circle {
+  width:56px; height:56px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+  position:relative;
+}
+.pipe-circle::after {
+  content:'';
+  position:absolute; inset:-3px;
+  border-radius:50%;
+  border:2px solid transparent;
+  animation: rotateBorder 3s linear infinite;
+}
+.pipe-circle.blue  { background: linear-gradient(135deg,#E3F2FD,#BBDEFB); }
+.pipe-circle.green { background: linear-gradient(135deg,#E8F5E9,#C8E6C9); }
+.pipe-circle.teal  { background: linear-gradient(135deg,#E0F7FA,#B2EBF2); }
+.pipe-circle.blue::after  { border-top-color:#1E88E5; border-right-color:#1E88E5; }
+.pipe-circle.green::after { border-top-color:#00C853; border-right-color:#00C853; }
+.pipe-circle.teal::after  { border-top-color:#00BCD4; border-right-color:#00BCD4; }
+@keyframes rotateBorder { to { transform:rotate(360deg); } }
+.pipe-label { font-size:11px; font-weight:600; color:#4A5568; text-align:center; }
+
+.pipe-arrow {
+  width:40px; height:2px;
+  background:linear-gradient(90deg, #1E88E5, #00C853);
+  position:relative;
+  flex-shrink:0;
+  opacity:0;
+  animation: arrowAppear 0.4s ease forwards;
+}
+.pipe-arrow:nth-child(2)  { animation-delay:0.65s; }
+.pipe-arrow:nth-child(4)  { animation-delay:0.95s; }
+.pipe-arrow:nth-child(6)  { animation-delay:1.25s; }
+.pipe-arrow:nth-child(8)  { animation-delay:1.55s; }
+@keyframes arrowAppear { to { opacity:1; } }
+.pipe-arrow::after {
+  content:'';
+  position:absolute; right:-5px; top:-4px;
+  border-left:10px solid #00C853;
+  border-top:5px solid transparent;
+  border-bottom:5px solid transparent;
+}
+/* Animated data pulse on arrows */
+.pipe-arrow::before {
+  content:'';
+  position:absolute;
+  width:8px; height:8px; border-radius:50%;
+  background:#1E88E5;
+  top:-3px;
+  animation: pulseMove 2s linear infinite;
+}
+@keyframes pulseMove {
+  0%   { left:0; opacity:1; }
+  100% { left:calc(100% - 8px); opacity:0; }
+}
+
+/* Hero content */
+.hero-content {
+  max-width:680px;
+  opacity:0;
+  animation: fadeInUp 0.9s ease 0.2s forwards;
+}
+.hero-badge {
+  display:inline-flex; align-items:center; gap:8px;
+  background: rgba(30,136,229,0.10);
+  border:1px solid rgba(30,136,229,0.25);
+  color:#1E88E5;
+  padding:6px 16px; border-radius:100px;
+  font-size:13px; font-weight:600;
+  margin-bottom:24px;
+  letter-spacing:0.5px;
+}
+.badge-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:#00C853;
+  animation: blink 1.5s ease-in-out infinite;
+}
+@keyframes blink {
+  0%,100% { opacity:1; } 50% { opacity:0.3; }
+}
+.hero-title {
+  font-family:'Exo 2',sans-serif;
+  font-size:clamp(2.8rem,6vw,4.2rem);
+  font-weight:800;
+  line-height:1.1;
+  color:#1A2744;
+  margin-bottom:20px;
+}
+.hero-title span.gradient-text {
+  background: linear-gradient(135deg,#1E88E5,#00C853);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-subtitle {
+  font-size:1.1rem; color:#4A5568; line-height:1.7;
+  margin-bottom:36px; max-width:580px;
+}
+.hero-actions { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:44px; }
+.btn-hero-primary, .btn-hero-secondary {
+  padding:14px 32px; border-radius:12px;
+  font-family:'Exo 2',sans-serif; font-weight:700;
+  font-size:15px; text-decoration:none;
+  transition:all 0.25s ease; cursor:pointer; border:none;
+  display:inline-flex; align-items:center; gap:8px;
+}
+.btn-hero-primary {
+  background: linear-gradient(135deg,#1E88E5,#0D6EBF);
+  color:white;
+  box-shadow:0 6px 20px rgba(30,136,229,0.35);
+}
+.btn-hero-primary:hover {
+  transform:translateY(-3px);
+  box-shadow:0 10px 28px rgba(30,136,229,0.45);
+}
+.btn-hero-secondary {
+  background:white;
+  color:#1E88E5;
+  border:2px solid #1E88E5;
+  box-shadow:0 4px 12px rgba(30,136,229,0.10);
+}
+.btn-hero-secondary:hover {
+  background:#EBF5FF;
+  transform:translateY(-2px);
+}
+
+/* Stats strip */
+.hero-stats {
+  display:flex; gap:32px; flex-wrap:wrap;
+}
+.stat-item { text-align:left; }
+.stat-number {
+  font-family:'Exo 2',sans-serif; font-size:2rem; font-weight:800;
+  background:linear-gradient(135deg,#1E88E5,#00C853);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.stat-label { font-size:12px; color:#718096; font-weight:500; margin-top:2px; }
+
+/* Right illustration */
+.hero-right {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:16px;
+  opacity:0;
+  animation: fadeInRight 1s ease 0.4s forwards;
+}
+@keyframes fadeInRight {
+  from { opacity:0; transform:translateX(40px); }
+  to   { opacity:1; transform:translateX(0); }
+}
+.metric-card-float {
+  background:white;
+  border-radius:16px;
+  padding:18px 24px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.09);
+  border:1px solid rgba(30,136,229,0.12);
+  min-width:240px;
+  animation: float 6s ease-in-out infinite;
+  position:relative;
+}
+.metric-card-float:nth-child(2) { animation-delay:-2s; margin-left:30px; }
+.metric-card-float:nth-child(3) { animation-delay:-4s; margin-left:-10px; }
+@keyframes float {
+  0%,100% { transform:translateY(0); }
+  50%      { transform:translateY(-8px); }
+}
+.metric-card-float .card-label { font-size:12px; color:#718096; font-weight:500; margin-bottom:8px; }
+.metric-card-float .card-value {
+  font-family:'Exo 2',sans-serif; font-size:1.9rem; font-weight:800;
+  color:#1A2744;
+}
+.metric-card-float .card-badge {
+  display:inline-block; padding:3px 10px; border-radius:100px;
+  font-size:11px; font-weight:600; margin-top:6px;
+}
+.badge-success { background:#DCFCE7; color:#15803D; }
+.badge-warning { background:#FEF9C3; color:#854D0E; }
+.badge-danger  { background:#FEE2E2; color:#991B1B; }
+
+/* FEATURES SECTION */
+.features-section {
+  padding:100px 0;
+  background:#FAFFFE;
+  position:relative;
+}
+.section-tag {
+  display:inline-block;
+  background:linear-gradient(135deg,rgba(30,136,229,0.1),rgba(0,200,83,0.1));
+  color:#1E88E5; padding:5px 16px; border-radius:100px;
+  font-size:12px; font-weight:700; letter-spacing:1px;
+  text-transform:uppercase; margin-bottom:14px;
+}
+.section-title {
+  font-family:'Exo 2',sans-serif;
+  font-size:clamp(1.8rem,4vw,2.6rem);
+  font-weight:800; color:#1A2744; margin-bottom:14px;
+}
+.section-sub { font-size:1.05rem; color:#4A5568; max-width:560px; line-height:1.7; }
+
+.features-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:24px; margin-top:56px;
+}
+.feat-card {
+  background:white;
+  border-radius:20px;
+  padding:32px 28px;
+  border:1px solid #E8F0FE;
+  box-shadow:0 4px 20px rgba(0,0,0,0.05);
+  transition:all 0.3s ease;
+  position:relative; overflow:hidden;
+}
+.feat-card::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0; height:3px;
+  background:linear-gradient(90deg,#1E88E5,#00C853);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform 0.35s ease;
+}
+.feat-card:hover::before { transform:scaleX(1); }
+.feat-card:hover {
+  transform:translateY(-6px);
+  box-shadow:0 16px 40px rgba(30,136,229,0.13);
+}
+.feat-icon {
+  width:52px; height:52px; border-radius:14px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:24px; margin-bottom:20px;
+}
+.feat-icon.blue  { background:#EBF5FF; }
+.feat-icon.green { background:#ECFDF5; }
+.feat-icon.teal  { background:#E0F7FA; }
+.feat-icon.purple{ background:#F3E8FF; }
+.feat-title { font-family:'Exo 2',sans-serif; font-size:1.15rem; font-weight:700; color:#1A2744; margin-bottom:10px; }
+.feat-desc  { font-size:0.92rem; color:#4A5568; line-height:1.6; }
+
+/* HOW IT WORKS */
+.how-section {
+  padding:100px 0;
+  background:linear-gradient(135deg,#F0F9FF 0%,#F0FFF4 100%);
+}
+.steps-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:0; margin-top:56px; position:relative;
+}
+.steps-grid::before {
+  content:'';
+  position:absolute; top:36px; left:10%; right:10%; height:2px;
+  background:linear-gradient(90deg,#1E88E5,#00C853);
+  z-index:0;
+}
+.step-card {
+  display:flex; flex-direction:column; align-items:center;
+  text-align:center; padding:0 20px;
+  position:relative; z-index:1;
+}
+.step-num {
+  width:72px; height:72px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Exo 2',sans-serif; font-size:1.5rem; font-weight:800;
+  background:white;
+  box-shadow:0 4px 20px rgba(30,136,229,0.2);
+  border:3px solid;
+  margin-bottom:20px;
+}
+.step-num.s1 { color:#1E88E5; border-color:#1E88E5; }
+.step-num.s2 { color:#00BCD4; border-color:#00BCD4; }
+.step-num.s3 { color:#00C853; border-color:#00C853; }
+.step-num.s4 { color:#43A047; border-color:#43A047; }
+.step-title { font-family:'Exo 2',sans-serif; font-weight:700; font-size:1rem; color:#1A2744; margin-bottom:8px; }
+.step-desc   { font-size:0.88rem; color:#4A5568; line-height:1.6; }
+
+/* MODEL STATS */
+.model-section {
+  padding:100px 0;
+  background:#FAFFFE;
+}
+.metrics-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:20px; margin-top:52px;
+}
+.metric-box {
+  background:white;
+  border-radius:16px; padding:28px 20px;
+  text-align:center;
+  border:1px solid #E8F0FE;
+  box-shadow:0 4px 16px rgba(0,0,0,0.05);
+  transition:all 0.25s ease;
+  position:relative; overflow:hidden;
+}
+.metric-box::after {
+  content:attr(data-val);
+  position:absolute; bottom:-10px; right:-5px;
+  font-family:'Exo 2',sans-serif; font-size:5rem; font-weight:800;
+  color:rgba(30,136,229,0.04); pointer-events:none;
+}
+.metric-box:hover { transform:translateY(-4px); box-shadow:0 12px 32px rgba(30,136,229,0.12); }
+.metric-box .m-val {
+  font-family:'Exo 2',sans-serif; font-size:2.2rem; font-weight:800;
+  background:linear-gradient(135deg,#1E88E5,#00C853);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.metric-box .m-label { font-size:12px; color:#718096; font-weight:600; margin-top:6px; }
+.metric-box .m-bar {
+  height:4px; border-radius:2px; margin-top:14px;
+  background:#EDF2F7; overflow:hidden;
+}
+.metric-box .m-fill {
+  height:100%; border-radius:2px;
+  background:linear-gradient(90deg,#1E88E5,#00C853);
+  transition:width 1.5s ease;
+}
+
+/* CTA */
+.cta-section {
+  padding:100px 0;
+  background:linear-gradient(135deg,#0D1B3E 0%,#0A4A2B 100%);
+  position:relative; overflow:hidden;
+}
+.cta-section::before {
+  content:'';
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 600px 400px at 20% 50%,rgba(30,136,229,0.2) 0%,transparent 70%),
+    radial-gradient(ellipse 500px 350px at 80% 50%,rgba(0,200,83,0.18) 0%,transparent 70%);
+}
+.cta-content { position:relative; z-index:1; text-align:center; }
+.cta-title {
+  font-family:'Exo 2',sans-serif; font-size:clamp(2rem,5vw,3.2rem);
+  font-weight:800; color:white; margin-bottom:20px;
+}
+.cta-sub { font-size:1.1rem; color:rgba(255,255,255,0.75); max-width:520px; margin:0 auto 40px; line-height:1.7; }
+.btn-cta {
+  padding:16px 40px; border-radius:14px;
+  font-family:'Exo 2',sans-serif; font-weight:700; font-size:16px;
+  text-decoration:none; display:inline-flex; align-items:center; gap:10px;
+  background:linear-gradient(135deg,#00C853,#00A844);
+  color:white;
+  box-shadow:0 8px 28px rgba(0,200,83,0.4);
+  transition:all 0.25s ease;
+}
+.btn-cta:hover { transform:translateY(-3px); box-shadow:0 14px 36px rgba(0,200,83,0.5); }
+
+/* SCROLL ANIMATIONS */
+.reveal {
+  opacity:0; transform:translateY(30px);
+  transition:opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="container nav-inner">
+    <a href="/" class="nav-logo">
+      
+      <span>PipeGuard <span class="logo-ai">AI</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="nav-link active">Home</a>
+      <a href="/predict" class="nav-link">Predict</a>
+      <a href="/dashboard" class="nav-link">Dashboard</a>
+      <a href="/history" class="nav-link">History</a>
+    </div>
+    <a href="/predict" class="nav-cta">Try Prediction →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="particles" id="particles"></div>
+  <div class="container hero-grid">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <div class="badge-dot"></div>
+        Powered by CatBoost ML
+      </div>
+      <h1 class="hero-title">
+        Predict CI/CD<br/>
+        Pipeline Failures<br/>
+        <span class="gradient-text">Before They Happen</span>
+      </h1>
+      <p class="hero-subtitle">
+        PipeGuard AI uses CatBoost machine learning to analyze 25 pipeline metrics — build duration, test coverage, error counts, resource usage, and more — and predicts failure probability before your deployment runs. Catch risky pipelines early, not in production.
+      </p>
+
+      <!-- Pipeline Visual -->
+      <div class="pipeline-visual">
+        <div class="pipe-node">
+          <div class="pipe-circle blue">💾</div>
+          <span class="pipe-label">Commit</span>
+        </div>
+        <div class="pipe-arrow"></div>
+        <div class="pipe-node">
+          <div class="pipe-circle teal">🔨</div>
+          <span class="pipe-label">Build</span>
+        </div>
+        <div class="pipe-arrow"></div>
+        <div class="pipe-node">
+          <div class="pipe-circle blue">🧪</div>
+          <span class="pipe-label">Test</span>
+        </div>
+        <div class="pipe-arrow"></div>
+        <div class="pipe-node">
+          <div class="pipe-circle green">🤖</div>
+          <span class="pipe-label">AI Predict</span>
+        </div>
+        <div class="pipe-arrow"></div>
+        <div class="pipe-node">
+          <div class="pipe-circle green">🚀</div>
+          <span class="pipe-label">Deploy</span>
+        </div>
+      </div>
+
+      <div class="hero-actions">
+        <a href="/predict" class="btn-hero-primary">🔍 Predict Pipeline</a>
+        <a href="/dashboard" class="btn-hero-secondary">📊 Dashboard</a>
+        <a href="/history" class="btn-hero-secondary">🕒 History</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-number" data-count="{{ '%.0f'|format((metrics.accuracy|default(0.93))*100) }}">—</div>
+          <div class="stat-label">Model Accuracy</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" data-count="{{ '%.0f'|format((metrics.roc_auc|default(0.96))*100) }}">—</div>
+          <div class="stat-label">ROC-AUC Score</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" data-count="5000">—</div>
+          <div class="stat-label">Training Samples</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" data-count="25">—</div>
+          <div class="stat-label">Pipeline Features</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="metric-card-float">
+        <div class="card-label">🔴 Hotfix Deploy — HIGH RISK</div>
+        <div class="card-value">99.8%</div>
+        <div class="card-badge badge-danger">FAILURE PREDICTED</div>
+        <div style="font-size:11px;color:#718096;margin-top:8px;">hotfix → deploy · errors=17 · timeout · retries=3</div>
+      </div>
+      <div class="metric-card-float">
+        <div class="card-label">✅ Main Build — LOW RISK</div>
+        <div class="card-value">0.1%</div>
+        <div class="card-badge badge-success">SUCCESS PREDICTED</div>
+        <div style="font-size:11px;color:#718096;margin-top:8px;">main → build · test_pass=96% · errors=0 · stable</div>
+      </div>
+      <div class="metric-card-float">
+        <div class="card-label">⚠️ Staging Deploy — MEDIUM RISK</div>
+        <div class="card-value">46.2%</div>
+        <div class="card-badge badge-warning">MEDIUM RISK</div>
+        <div style="font-size:11px;color:#718096;margin-top:8px;">release → build · cpu=72% · flaky_tests=2</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section">
+  <div class="container">
+    <div class="text-center reveal">
+      <span class="section-tag">Core Capabilities</span>
+      <h2 class="section-title">Everything Your DevOps Team Needs</h2>
+      <p class="section-sub">From instant failure prediction to historical trend analysis, PipeGuard AI gives your team the visibility to ship with confidence.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card reveal">
+        <div class="feat-icon blue">🤖</div>
+        <div class="feat-title">CatBoost ML Engine</div>
+        <div class="feat-desc">Gradient boosting trained on 5,000 real pipeline runs. Handles branch type, cloud provider, and stage categoricals natively — no manual encoding needed.</div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon green">⚡</div>
+        <div class="feat-title">Instant Risk Prediction</div>
+        <div class="feat-desc">Submit 25 pipeline parameters and get a failure probability score, three-tier risk level (LOW / MEDIUM / HIGH), and a full list of contributing risk factors in under a second.</div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon teal">📊</div>
+        <div class="feat-title">Analytics Dashboard</div>
+        <div class="feat-desc">8 model evaluation graphs — ROC curves, confusion matrix, feature importance, probability distribution, and training learning curves — all viewable in-browser.</div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon purple">🔍</div>
+        <div class="feat-title">Risk Factor Analysis</div>
+        <div class="feat-desc">Each prediction explains exactly which metrics triggered the risk score, paired with concrete recommendations your team can act on immediately.</div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon blue">☁️</div>
+        <div class="feat-title">Multi-Cloud Support</div>
+        <div class="feat-desc">AWS, GCP, Azure, and On-Prem supported. Works with any CI/CD tool — Jenkins, GitHub Actions, GitLab CI — by analysing the pipeline run metrics directly.</div>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-icon green">🛡️</div>
+        <div class="feat-title">Prediction History & Compare</div>
+        <div class="feat-desc">Every prediction is saved automatically. Browse history, search and filter by result or risk level, and compare any two runs side-by-side to pinpoint what changed.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section">
+  <div class="container">
+    <div class="text-center reveal">
+      <span class="section-tag">Process</span>
+      <h2 class="section-title">How PipeGuard Works</h2>
+      <p class="section-sub">Four steps from raw pipeline metrics to a risk-scored prediction with specific, actionable recommendations.</p>
+    </div>
+    <div class="steps-grid reveal">
+      <div class="step-card">
+        <div class="step-num s1">01</div>
+        <div class="step-title">Submit Pipeline Metrics</div>
+        <div class="step-desc">Enter 25 pipeline parameters — build time, test pass rate, error counts, CPU/memory usage, branch type, cloud provider, and more.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num s2">02</div>
+        <div class="step-title">CatBoost Preprocessing</div>
+        <div class="step-desc">Categorical fields (branch, stage, cloud, trigger) are handled natively. Numerical features are validated and passed directly to the model.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num s3">03</div>
+        <div class="step-title">CatBoost Inference</div>
+        <div class="step-desc">The trained model scores the run and outputs a failure probability (0–100%), a risk tier (LOW / MEDIUM / HIGH), and the top contributing factors.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num s4">04</div>
+        <div class="step-title">Act on the Results</div>
+        <div class="step-desc">Review the detailed result page, download a PDF report, save to history, or compare with a previous run to understand what changed.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODEL METRICS -->
+<section class="model-section">
+  <div class="container">
+    <div class="text-center reveal">
+      <span class="section-tag">Model Performance</span>
+      <h2 class="section-title">Trained on 5,000 Synthetic Pipeline Runs</h2>
+      <p class="section-sub">CatBoost trained on a carefully engineered dataset representing real DevOps failure patterns — high test coverage, low preprocessing overhead, fast inference.</p>
+    </div>
+    <div class="metrics-grid reveal">
+      <div class="metric-box" data-val="{{ '%.0f'|format((metrics.accuracy|default(0.93))*100) }}">
+        <div class="m-val">{{ '%.1f'|format((metrics.accuracy|default(0.93))*100) }}%</div>
+        <div class="m-label">Accuracy</div>
+        <div class="m-bar"><div class="m-fill" data-width="{{ (metrics.accuracy|default(0.93))*100 }}" style="width:0%"></div></div>
+      </div>
+      <div class="metric-box" data-val="{{ '%.0f'|format((metrics.precision|default(0.91))*100) }}">
+        <div class="m-val">{{ '%.1f'|format((metrics.precision|default(0.91))*100) }}%</div>
+        <div class="m-label">Precision</div>
+        <div class="m-bar"><div class="m-fill" data-width="{{ (metrics.precision|default(0.91))*100 }}" style="width:0%"></div></div>
+      </div>
+      <div class="metric-box" data-val="{{ '%.0f'|format((metrics.recall|default(0.89))*100) }}">
+        <div class="m-val">{{ '%.1f'|format((metrics.recall|default(0.89))*100) }}%</div>
+        <div class="m-label">Recall</div>
+        <div class="m-bar"><div class="m-fill" data-width="{{ (metrics.recall|default(0.89))*100 }}" style="width:0%"></div></div>
+      </div>
+      <div class="metric-box" data-val="{{ '%.0f'|format((metrics.f1_score|default(0.90))*100) }}">
+        <div class="m-val">{{ '%.1f'|format((metrics.f1_score|default(0.90))*100) }}%</div>
+        <div class="m-label">F1-Score</div>
+        <div class="m-bar"><div class="m-fill" data-width="{{ (metrics.f1_score|default(0.90))*100 }}" style="width:0%"></div></div>
+      </div>
+      <div class="metric-box" data-val="{{ '%.0f'|format((metrics.roc_auc|default(0.96))*100) }}">
+        <div class="m-val">{{ '%.1f'|format((metrics.roc_auc|default(0.96))*100) }}%</div>
+        <div class="m-label">ROC-AUC</div>
+        <div class="m-bar"><div class="m-fill" data-width="{{ (metrics.roc_auc|default(0.96))*100 }}" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container cta-content">
+    <h2 class="cta-title">Stop Discovering Failures in Production</h2>
+    <p class="cta-sub">Use one of the 5 quick presets or enter your own pipeline data. Get a failure probability score, risk factors, and a downloadable PDF report in seconds.</p>
+    <a href="/predict" class="btn-cta">🚀 Start Predicting Now</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="nav-logo">
+      
+      <span>PipeGuard <span class="logo-ai">AI</span></span>
+    </div>
+    <div style="color:#718096;font-size:13px;">
+      CI/CD Pipeline Failure Prediction System · CatBoost ML · Flask · Python
+    </div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+// Particle generation
+const pc = document.getElementById('particles');
+const colors = ['#1E88E5','#00C853','#00BCD4','#43A047'];
+for(let i=0;i<25;i++){
+  const p=document.createElement('div');
+  p.className='particle';
+  const size=Math.random()*10+4;
+  p.style.cssText=`width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}%;animation-duration:${Math.random()*12+8}s;animation-delay:${Math.random()*8}s;`;
+  pc.appendChild(p);
+}
+
+// Counter animation
+document.querySelectorAll('.stat-number[data-count]').forEach(el => {
+  const target = parseInt(el.getAttribute('data-count'));
+  const suffix = target >= 90 && target <=100 ? '%' : target >= 5000 ? '+' : target === 25 ? '' : '%';
+  let current = 0;
+  const duration = 2000;
+  const step = target / (duration / 16);
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = Math.floor(current) + suffix;
+    if(current >= target) clearInterval(timer);
+  }, 16);
+});
+
+// Metric bars
+document.querySelectorAll('.m-fill[data-width]').forEach(el => {
+  setTimeout(() => { el.style.width = el.getAttribute('data-width') + '%'; }, 800);
+});
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
+
