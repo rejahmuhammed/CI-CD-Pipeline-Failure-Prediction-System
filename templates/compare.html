@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Compare Predictions — PipeGuard AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+<style>
+.compare-page { padding:100px 0 60px; background:#F0F9FF; min-height:100vh; }
+
+/* ── page header ── */
+.page-header { margin-bottom:32px; }
+.page-header h1 { font-family:'Exo 2',sans-serif; font-size:2rem; font-weight:800; color:#1A2744; margin-bottom:6px; }
+.page-header p  { color:#718096; font-size:0.95rem; }
+
+.breadcrumb { display:flex; align-items:center; gap:8px; font-size:13px; color:#718096; margin-bottom:28px; flex-wrap:wrap; }
+.breadcrumb a { color:#1E88E5; text-decoration:none; font-weight:600; }
+.breadcrumb a:hover { text-decoration:underline; }
+.breadcrumb-sep { color:#CBD5E0; }
+
+/* ── verdict header cards ── */
+.verdict-row {
+  display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:28px;
+}
+.verdict-card {
+  border-radius:20px; padding:28px 28px 24px;
+  position:relative; overflow:hidden;
+}
+.verdict-card.success {
+  background:linear-gradient(135deg,#F0FFF8,#DCFCE7);
+  border:2px solid #86EFAC;
+}
+.verdict-card.failure {
+  background:linear-gradient(135deg,#FFF5F5,#FEE2E2);
+  border:2px solid #FCA5A5;
+}
+.verdict-card.medium {
+  background:linear-gradient(135deg,#FFFBEB,#FEF3C7);
+  border:2px solid #FDE68A;
+}
+.vc-slot {
+  font-size:10px; font-weight:800; color:#A0AEC0; text-transform:uppercase;
+  letter-spacing:0.8px; margin-bottom:8px;
+}
+.vc-label {
+  font-family:'Exo 2',sans-serif; font-size:1.7rem; font-weight:900;
+  margin-bottom:4px; display:flex; align-items:center; gap:10px;
+}
+.vc-sub { font-size:12.5px; color:#4A5568; line-height:1.5; }
+.vc-badges { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.vc-badge {
+  display:inline-block; padding:3px 12px; border-radius:100px;
+  font-size:10.5px; font-weight:700;
+}
+.vcb-success{ background:rgba(0,200,83,0.15);   color:#15803D; }
+.vcb-failure{ background:rgba(229,62,62,0.15);   color:#991B1B; }
+.vcb-medium { background:rgba(245,158,11,0.15);  color:#92400E; }
+.vcb-low    { background:#DCFCE7; color:#15803D; }
+.vcb-high   { background:#FEE2E2; color:#991B1B; }
+.vcb-info   { background:#EBF5FF; color:#1E88E5; }
+/* Probability ring */
+.vc-ring-wrap { position:absolute; top:24px; right:24px; text-align:center; }
+.vc-ring { width:72px; height:72px; position:relative; }
+.vc-ring svg { position:absolute; inset:0; transform:rotate(-90deg); }
+.vc-ring-track { fill:none; stroke:#EDF2F7; stroke-width:6; }
+.vc-ring-fill  { fill:none; stroke-width:6; stroke-linecap:round; stroke-dasharray:201.1; stroke-dashoffset:201.1; transition:stroke-dashoffset 1.4s cubic-bezier(0.4,0,0.2,1); }
+.vc-ring-val {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-family:'Exo 2',sans-serif; font-size:0.9rem; font-weight:900;
+}
+.vc-ring-lbl { font-size:8px; color:#718096; font-weight:700; text-transform:uppercase; }
+
+/* ── winner banner ── */
+.winner-banner {
+  background:linear-gradient(135deg,#1A2744,#1E88E5);
+  border-radius:14px; padding:14px 22px;
+  display:flex; align-items:center; gap:12px;
+  margin-bottom:28px; color:white;
+}
+.winner-icon  { font-size:1.5rem; }
+.winner-text  { font-family:'Exo 2',sans-serif; font-size:0.95rem; font-weight:700; }
+.winner-sub   { font-size:12px; opacity:0.8; margin-top:2px; }
+
+/* ── compare table ── */
+.compare-card {
+  background:white; border-radius:18px;
+  border:1px solid #E8F0FE; box-shadow:0 4px 18px rgba(0,0,0,0.05);
+  overflow:hidden; margin-bottom:24px;
+}
+.compare-card-header {
+  padding:16px 22px; border-bottom:2px solid #F0F4F8;
+  font-family:'Exo 2',sans-serif; font-size:0.95rem; font-weight:700; color:#1A2744;
+  display:flex; align-items:center; gap:8px;
+  background:#F8FAFF;
+}
+.compare-table { width:100%; border-collapse:collapse; }
+.compare-table th {
+  padding:11px 18px; font-size:11px; font-weight:700; color:#4A5568;
+  text-transform:uppercase; letter-spacing:0.4px; text-align:left;
+  border-bottom:1.5px solid #EDF2F7; background:#FAFCFF;
+}
+.compare-table th.col-a { color:#1E88E5; }
+.compare-table th.col-b { color:#00A844; }
+
+.compare-table td {
+  padding:10px 18px; font-size:13px; color:#374151;
+  border-bottom:1px solid #F7FAFC; vertical-align:middle;
+}
+.compare-table tr:last-child td { border:none; }
+.compare-table .col-label {
+  font-size:11px; font-weight:700; color:#718096;
+  text-transform:uppercase; letter-spacing:0.3px;
+  background:#FAFCFF; width:185px;
+}
+/* Highlight rows where values differ */
+.compare-table tr.diff td.col-a { background:rgba(30,136,229,0.04); }
+.compare-table tr.diff td.col-b { background:rgba(0,168,68,0.04); }
+.compare-table tr.diff .col-label::before {
+  content:'≠ '; color:#F59E0B; font-weight:900;
+}
+/* Highlight risky values */
+.val-bad  { color:#E53E3E; font-weight:700; }
+.val-good { color:#15803D; font-weight:700; }
+.val-warn { color:#92400E; font-weight:700; }
+
+/* Delta pill */
+.delta {
+  display:inline-block; font-size:10.5px; font-weight:700;
+  padding:2px 8px; border-radius:100px; margin-left:6px;
+}
+.delta-up   { background:#FEE2E2; color:#991B1B; }
+.delta-down { background:#DCFCE7; color:#15803D; }
+.delta-same { background:#EDF2F7; color:#4A5568; }
+
+/* ── risk / rec comparison ── */
+.risk-compare-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px; }
+.rc-col { background:white; border-radius:18px; padding:24px; border:1px solid #E8F0FE; box-shadow:0 4px 14px rgba(0,0,0,0.04); }
+.rc-col-header {
+  font-family:'Exo 2',sans-serif; font-size:13px; font-weight:700; color:#1A2744;
+  margin-bottom:14px; padding-bottom:10px; border-bottom:2px solid #F0F4F8;
+  display:flex; align-items:center; gap:8px;
+}
+.slot-a { color:#1E88E5; }
+.slot-b { color:#00A844; }
+.rf-row {
+  display:flex; gap:9px; padding:8px 0; border-bottom:1px solid #F7FAFC;
+  font-size:12.5px; color:#374151; line-height:1.5;
+}
+.rf-row:last-child { border:none; }
+.rf-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+
+/* ── action bar ── */
+.action-bar {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  background:white; border-radius:16px; padding:20px 24px;
+  border:1px solid #E8F0FE; box-shadow:0 4px 14px rgba(0,0,0,0.04);
+}
+.btn-act {
+  padding:10px 22px; border-radius:10px;
+  font-family:'Nunito',sans-serif; font-weight:700; font-size:13px;
+  text-decoration:none; border:none; cursor:pointer;
+  display:inline-flex; align-items:center; gap:7px; transition:all 0.2s;
+}
+.btn-blue { background:linear-gradient(135deg,#1E88E5,#0D6EBF); color:white; box-shadow:0 4px 14px rgba(30,136,229,0.25); }
+.btn-blue:hover { transform:translateY(-2px); }
+.btn-outline { background:white; color:#1E88E5; border:2px solid #1E88E5; }
+.btn-outline:hover { background:#EBF5FF; transform:translateY(-2px); }
+
+/* ── no-data ── */
+.no-data-wrap { min-height:60vh; display:flex; align-items:center; justify-content:center; }
+.no-data-box {
+  text-align:center; background:white; border-radius:20px; padding:60px 40px;
+  border:2px dashed #CBD5E0; max-width:480px;
+}
+.no-data-box h2 { font-family:'Exo 2',sans-serif; color:#718096; margin-bottom:10px; }
+.no-data-box p  { color:#A0AEC0; font-size:13.5px; line-height:1.6; margin-bottom:20px; }
+
+@media(max-width:680px) {
+  .verdict-row      { grid-template-columns:1fr; }
+  .risk-compare-grid{ grid-template-columns:1fr; }
+  .vc-ring-wrap     { display:none; }
+  .compare-table .col-label { width:120px; }
+}
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="container nav-inner">
+    <a href="/" class="nav-logo"><span>PipeGuard <span class="logo-ai">AI</span></span></a>
+    <div class="nav-links">
+      <a href="/"          class="nav-link">Home</a>
+      <a href="/predict"   class="nav-link">Predict</a>
+      <a href="/dashboard" class="nav-link">Dashboard</a>
+      <a href="/history"   class="nav-link active">History</a>
+    </div>
+    <a href="/predict" class="nav-cta">New Prediction →</a>
+  </div>
+</nav>
+
+<div class="compare-page">
+  <div class="container">
+
+    <div class="breadcrumb">
+      <a href="/">Home</a><span class="breadcrumb-sep">›</span>
+      <a href="/history">History</a><span class="breadcrumb-sep">›</span>
+      <span>Compare</span>
+    </div>
+
+    <!-- No data state -->
+    <div class="no-data-wrap" id="no-data-wrap" style="display:none;">
+      <div class="no-data-box">
+        <div style="font-size:3rem;margin-bottom:16px;">↔️</div>
+        <h2>No Comparison Data</h2>
+        <p>Select exactly two predictions from the History page to compare them side-by-side.</p>
+        <a href="/history" class="btn-act btn-blue" style="display:inline-flex;margin:0 auto;">← Back to History</a>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div id="compare-content" style="display:none;">
+
+      <div class="page-header">
+        <h1>↔ Prediction Comparison</h1>
+        <p>Side-by-side analysis of two pipeline runs — differences highlighted.</p>
+      </div>
+
+      <!-- Verdict cards -->
+      <div class="verdict-row" id="verdict-row"></div>
+
+      <!-- Winner banner -->
+      <div class="winner-banner" id="winner-banner">
+        <div class="winner-icon" id="winner-icon">🏆</div>
+        <div>
+          <div class="winner-text" id="winner-text">—</div>
+          <div class="winner-sub"  id="winner-sub">—</div>
+        </div>
+      </div>
+
+      <!-- Input comparison table -->
+      <div class="compare-card">
+        <div class="compare-card-header">📋 Input Parameters — Side by Side</div>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th class="col-label">Parameter</th>
+              <th class="col-a" id="th-a">Pipeline A</th>
+              <th class="col-b" id="th-b">Pipeline B</th>
+              <th style="width:80px;color:#718096;">Δ Delta</th>
+            </tr>
+          </thead>
+          <tbody id="inputs-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Risk factors + recommendations -->
+      <div class="risk-compare-grid">
+        <div class="rc-col">
+          <div class="rc-col-header"><span class="slot-a">A</span> Risk Factors</div>
+          <div id="rf-a"></div>
+        </div>
+        <div class="rc-col">
+          <div class="rc-col-header"><span class="slot-b">B</span> Risk Factors</div>
+          <div id="rf-b"></div>
+        </div>
+      </div>
+      <div class="risk-compare-grid">
+        <div class="rc-col">
+          <div class="rc-col-header"><span class="slot-a">A</span> Recommendations</div>
+          <div id="rec-a"></div>
+        </div>
+        <div class="rc-col">
+          <div class="rc-col-header"><span class="slot-b">B</span> Recommendations</div>
+          <div id="rec-b"></div>
+        </div>
+      </div>
+
+      <!-- Action bar -->
+      <div class="action-bar">
+        <a href="/history" class="btn-act btn-outline">← Back to History</a>
+        <a href="/predict" class="btn-act btn-blue">🔍 New Prediction</a>
+        <button class="btn-act btn-outline" id="view-a-btn">👁 View Pipeline A</button>
+        <button class="btn-act btn-outline" id="view-b-btn" style="color:#00A844;border-color:#86EFAC;">👁 View Pipeline B</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="nav-logo"><span>PipeGuard <span class="logo-ai">AI</span></span></div>
+    <div style="color:#718096;font-size:13px;">CI/CD Pipeline Failure Prediction System · CatBoost ML</div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+const LABELS = {
+  branch_type:'Branch Type', pipeline_stage:'Pipeline Stage',
+  cloud_provider:'Cloud Provider', trigger_type:'Trigger Type',
+  build_duration_sec:'Build Duration (s)', commit_frequency:'Commit Frequency',
+  test_pass_rate:'Test Pass Rate (%)', code_coverage:'Code Coverage (%)',
+  error_count:'Error Count', warning_count:'Warning Count',
+  build_queue_time_sec:'Queue Time (s)', cpu_usage_pct:'CPU Usage (%)',
+  memory_usage_pct:'Memory Usage (%)', network_latency_ms:'Latency (ms)',
+  num_changed_files:'Changed Files', num_contributors:'Contributors',
+  dependency_updates:'Dep. Updates', retry_count:'Retry Count',
+  test_execution_time_sec:'Test Exec (s)', infra_cost_estimate:'Infra Cost ($)',
+  timeout_occurred:'Timeout', flaky_test_count:'Flaky Tests',
+  artifact_size_mb:'Artifact (MB)', day_of_week:'Day of Week',
+  hour_of_day:'Hour of Day',
+};
+const DAY_NAMES = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+// Thresholds for colouring numeric values
+const THRESHOLDS = {
+  error_count:          { bad: v => v > 5,  warn: v => v > 2  },
+  test_pass_rate:       { bad: v => v < 70, warn: v => v < 85, good: v => v >= 90 },
+  code_coverage:        { bad: v => v < 50, warn: v => v < 65, good: v => v >= 80 },
+  cpu_usage_pct:        { bad: v => v > 80, warn: v => v > 65 },
+  memory_usage_pct:     { bad: v => v > 85, warn: v => v > 70 },
+  network_latency_ms:   { bad: v => v > 500, warn: v => v > 200 },
+  retry_count:          { bad: v => v > 1,  warn: v => v === 1 },
+  flaky_test_count:     { bad: v => v > 3,  warn: v => v > 0  },
+  timeout_occurred:     { bad: v => v === 1 || v === true },
+  build_duration_sec:   { bad: v => v > 1800, warn: v => v > 600 },
+};
+
+function fmtVal(key, val) {
+  if (key === 'timeout_occurred') return val ? 'Yes ⚠️' : 'No ✓';
+  if (key === 'day_of_week')      return DAY_NAMES[val] ?? val;
+  if (key === 'hour_of_day')      return `${String(val).padStart(2,'0')}:00`;
+  if (typeof val === 'number')    return Number.isInteger(val) ? val : parseFloat(val.toFixed(1));
+  return val ?? '—';
+}
+
+function colorClass(key, val) {
+  const t = THRESHOLDS[key];
+  if (!t) return '';
+  if (t.bad  && t.bad(val))  return 'val-bad';
+  if (t.warn && t.warn(val)) return 'val-warn';
+  if (t.good && t.good(val)) return 'val-good';
+  return '';
+}
+
+function calcDelta(key, a, b) {
+  if (typeof a !== 'number' || typeof b !== 'number') return '';
+  const diff = b - a;
+  if (diff === 0) return `<span class="delta delta-same">= same</span>`;
+  // For metrics where higher is worse
+  const higherIsBad = ['error_count','cpu_usage_pct','memory_usage_pct','network_latency_ms',
+                       'build_duration_sec','retry_count','flaky_test_count','build_queue_time_sec',
+                       'dependency_updates','num_changed_files','infra_cost_estimate','warning_count',
+                       'test_execution_time_sec','artifact_size_mb'];
+  const isWorse = higherIsBad.includes(key) ? diff > 0 : diff < 0;
+  const sign = diff > 0 ? '+' : '';
+  return `<span class="delta ${isWorse ? 'delta-up' : 'delta-down'}">${sign}${Number.isInteger(diff) ? diff : diff.toFixed(1)}</span>`;
+}
+
+function buildVerdictCard(rec, slot) {
+  const res   = rec.result;
+  const inp   = rec.inputs;
+  const cls   = res.label === 'SUCCESS' ? 'success' : res.risk_level === 'MEDIUM' ? 'medium' : 'failure';
+  const color = res.risk_color || '#718096';
+  const circ  = 201.1;
+  const offset = circ * (1 - res.probability / 100);
+  const slotColor = slot === 'A' ? '#1E88E5' : '#00A844';
+
+  return `
+  <div class="verdict-card ${cls}">
+    <div class="vc-ring-wrap">
+      <div class="vc-ring">
+        <svg viewBox="0 0 72 72"><circle class="vc-ring-track" cx="36" cy="36" r="32"/>
+          <circle class="vc-ring-fill" id="ring-${slot}" cx="36" cy="36" r="32" style="stroke:${color};stroke-dashoffset:${offset};"/></svg>
+        <div class="vc-ring-val" style="color:${color};">${res.probability}%<span class="vc-ring-lbl">Prob.</span></div>
+      </div>
+    </div>
+    <div class="vc-slot" style="color:${slotColor};">Pipeline ${slot}</div>
+    <div class="vc-label" style="color:${color};">${res.label === 'SUCCESS' ? '✅' : res.risk_level === 'MEDIUM' ? '⚠️' : '❌'} ${res.label}</div>
+    <div class="vc-sub">${rec.timestamp || '—'}<br/>${inp.branch_type} · ${inp.pipeline_stage} · ${inp.cloud_provider}</div>
+    <div class="vc-badges">
+      <span class="vc-badge vcb-${res.label.toLowerCase()}">${res.label}</span>
+      <span class="vc-badge vcb-${res.risk_level.toLowerCase()}">${res.risk_level} Risk</span>
+      <span class="vc-badge vcb-info">${res.probability}% failure prob.</span>
+    </div>
+  </div>`;
+}
+
+function buildInputsTable(recA, recB) {
+  const inpA = recA.inputs, inpB = recB.inputs;
+  return Object.entries(LABELS).map(([key, label]) => {
+    const vA    = inpA[key]; const vB = inpB[key];
+    const isDiff = JSON.stringify(vA) !== JSON.stringify(vB);
+    const fA    = fmtVal(key, vA), fB = fmtVal(key, vB);
+    const ccA   = colorClass(key, vA), ccB = colorClass(key, vB);
+    const delta = calcDelta(key, vA, vB);
+    return `<tr class="${isDiff ? 'diff' : ''}">
+      <td class="col-label">${label}</td>
+      <td class="col-a ${ccA}">${fA}</td>
+      <td class="col-b ${ccB}">${fB}</td>
+      <td>${delta}</td>
+    </tr>`;
+  }).join('');
+}
+
+function buildRfList(factors, riskLevel) {
+  const color = riskLevel === 'LOW' ? '#00C853' : riskLevel === 'HIGH' ? '#E53E3E' : '#F59E0B';
+  return factors.map(f => `
+    <div class="rf-row">
+      <div class="rf-dot" style="background:${color};margin-top:5px;"></div>
+      <span>${f}</span>
+    </div>`).join('') || '<div style="color:#A0AEC0;font-size:13px;padding:8px 0;">None detected</div>';
+}
+
+function buildRecList(recs) {
+  return recs.map((r, i) => `
+    <div class="rf-row">
+      <div style="min-width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#1E88E5,#00C853);
+           color:white;font-size:9.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</div>
+      <span>${r}</span>
+    </div>`).join('') || '<div style="color:#A0AEC0;font-size:13px;padding:8px 0;">No recommendations</div>';
+}
+
+// ── Main render ──────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  let recA, recB;
+  try {
+    recA = JSON.parse(sessionStorage.getItem('pipeGuard_compare_a'));
+    recB = JSON.parse(sessionStorage.getItem('pipeGuard_compare_b'));
+  } catch(e) {}
+
+  if (!recA || !recB) {
+    document.getElementById('no-data-wrap').style.display = 'flex';
+    return;
+  }
+
+  // Render verdict cards
+  document.getElementById('verdict-row').innerHTML =
+    buildVerdictCard(recA, 'A') + buildVerdictCard(recB, 'B');
+
+  // Winner banner
+  const probA = recA.result.probability, probB = recB.result.probability;
+  const winnerBetter = probA < probB ? 'A' : probB < probA ? 'B' : null;
+  const banner = document.getElementById('winner-banner');
+  if (winnerBetter) {
+    document.getElementById('winner-icon').textContent = winnerBetter === 'A' ? '🏆' : '🏅';
+    document.getElementById('winner-text').textContent =
+      `Pipeline ${winnerBetter} is healthier (${winnerBetter === 'A' ? probA : probB}% failure probability vs ${winnerBetter === 'A' ? probB : probA}%)`;
+    document.getElementById('winner-sub').textContent =
+      `Difference: ${Math.abs(probA - probB).toFixed(1)} percentage points`;
+  } else {
+    banner.style.background = 'linear-gradient(135deg,#4A5568,#718096)';
+    document.getElementById('winner-icon').textContent = '🤝';
+    document.getElementById('winner-text').textContent = 'Both pipelines have the same failure probability';
+    document.getElementById('winner-sub').textContent  = 'No clear winner — review risk factors below';
+  }
+
+  // Table headers
+  document.getElementById('th-a').textContent = `Pipeline A · ${recA.inputs?.branch_type || ''} · ${recA.inputs?.pipeline_stage || ''}`;
+  document.getElementById('th-b').textContent = `Pipeline B · ${recB.inputs?.branch_type || ''} · ${recB.inputs?.pipeline_stage || ''}`;
+
+  // Inputs table
+  document.getElementById('inputs-tbody').innerHTML = buildInputsTable(recA, recB);
+
+  // Risk factors & recommendations
+  document.getElementById('rf-a').innerHTML  = buildRfList(recA.result.risk_factors  || [], recA.result.risk_level);
+  document.getElementById('rf-b').innerHTML  = buildRfList(recB.result.risk_factors  || [], recB.result.risk_level);
+  document.getElementById('rec-a').innerHTML = buildRecList(recA.result.recommendations || []);
+  document.getElementById('rec-b').innerHTML = buildRecList(recB.result.recommendations || []);
+
+  // View buttons
+  document.getElementById('view-a-btn').onclick = () => {
+    sessionStorage.setItem('pipeGuard_result', JSON.stringify(recA.result));
+    sessionStorage.setItem('pipeGuard_inputs', JSON.stringify(recA.inputs));
+    window.location.href = '/result';
+  };
+  document.getElementById('view-b-btn').onclick = () => {
+    sessionStorage.setItem('pipeGuard_result', JSON.stringify(recB.result));
+    sessionStorage.setItem('pipeGuard_inputs', JSON.stringify(recB.inputs));
+    window.location.href = '/result';
+  };
+
+  document.getElementById('compare-content').style.display = 'block';
+  sessionStorage.removeItem('pipeGuard_compare_a');
+  sessionStorage.removeItem('pipeGuard_compare_b');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Predict Pipeline — PipeGuard AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+<style>
+.predict-page { padding:100px 0 60px; background:#F0F9FF; min-height:100vh; }
+.predict-header { text-align:center; margin-bottom:52px; }
+.predict-header .section-tag {
+  display:inline-block; background:linear-gradient(135deg,rgba(30,136,229,0.1),rgba(0,200,83,0.1));
+  color:#1E88E5; padding:5px 16px; border-radius:100px;
+  font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; margin-bottom:14px;
+}
+.predict-title {
+  font-family:'Exo 2',sans-serif; font-size:2.4rem; font-weight:800; color:#1A2744; margin-bottom:12px;
+}
+.predict-sub { color:#4A5568; font-size:1rem; max-width:520px; margin:0 auto; line-height:1.6; }
+
+.form-card {
+  background:white; border-radius:24px;
+  padding:44px 48px;
+  box-shadow:0 8px 40px rgba(30,136,229,0.10);
+  border:1px solid #E8F0FE;
+  max-width:980px; margin:0 auto;
+}
+
+.form-section-title {
+  font-family:'Exo 2',sans-serif; font-size:1rem; font-weight:700;
+  color:#1E88E5; margin-bottom:20px; padding-bottom:10px;
+  border-bottom:2px solid #EBF5FF;
+  display:flex; align-items:center; gap:8px;
+}
+
+.form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; margin-bottom:32px; }
+.form-group { display:flex; flex-direction:column; gap:6px; }
+.form-label { font-size:12px; font-weight:600; color:#4A5568; letter-spacing:0.3px; }
+.form-input, .form-select {
+  padding:11px 14px; border-radius:10px;
+  border:1.5px solid #E2E8F0; background:#FAFCFF;
+  font-family:'Nunito',sans-serif; font-size:14px; color:#2D3748;
+  transition:all 0.2s ease; outline:none;
+}
+.form-input:focus, .form-select:focus {
+  border-color:#1E88E5; background:white;
+  box-shadow:0 0 0 3px rgba(30,136,229,0.12);
+}
+.form-hint { font-size:11px; color:#A0AEC0; }
+.form-range { -webkit-appearance:none; appearance:none; width:100%; height:6px; border-radius:3px; background:#EDF2F7; outline:none; }
+.form-range::-webkit-slider-thumb {
+  -webkit-appearance:none; width:18px; height:18px;
+  border-radius:50%; background:linear-gradient(135deg,#1E88E5,#00C853);
+  cursor:pointer; box-shadow:0 2px 8px rgba(30,136,229,0.3);
+}
+.range-val {
+  display:flex; justify-content:space-between; font-size:11px; color:#718096; margin-top:2px;
+}
+
+/* Toggle */
+.toggle-wrap { display:flex; align-items:center; gap:12px; }
+.toggle-input { display:none; }
+.toggle-label {
+  width:48px; height:26px; background:#E2E8F0; border-radius:13px;
+  position:relative; cursor:pointer; transition:background 0.25s;
+}
+.toggle-label::after {
+  content:''; position:absolute; top:3px; left:3px;
+  width:20px; height:20px; border-radius:50%;
+  background:white; box-shadow:0 2px 6px rgba(0,0,0,0.2);
+  transition:left 0.25s;
+}
+.toggle-input:checked + .toggle-label { background:linear-gradient(135deg,#1E88E5,#00C853); }
+.toggle-input:checked + .toggle-label::after { left:25px; }
+.toggle-text { font-size:13px; color:#4A5568; font-weight:500; }
+
+.submit-btn {
+  width:100%; padding:16px;
+  background:linear-gradient(135deg,#1E88E5,#00A844);
+  color:white; border:none; border-radius:14px;
+  font-family:'Exo 2',sans-serif; font-weight:700; font-size:16px;
+  cursor:pointer; letter-spacing:0.5px;
+  transition:all 0.25s ease;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  box-shadow:0 6px 24px rgba(30,136,229,0.3);
+}
+.submit-btn:hover { transform:translateY(-2px); box-shadow:0 10px 32px rgba(30,136,229,0.4); }
+.submit-btn:active { transform:translateY(0); }
+.submit-btn.loading { opacity:0.75; cursor:not-allowed; }
+
+@media(max-width:720px) {
+  .form-card { padding:28px 24px; }
+}
+
+/* ─── PRESET TEMPLATES ──────────────────────────────────────── */
+.preset-bar {
+  max-width:980px; margin:0 auto 18px;
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+}
+.preset-label {
+  font-size:12px; font-weight:700; color:#718096;
+  text-transform:uppercase; letter-spacing:0.5px;
+  flex-shrink:0;
+}
+.preset-btn {
+  padding:8px 16px; border-radius:100px;
+  font-family:'Nunito',sans-serif; font-weight:700; font-size:12.5px;
+  border:1.5px solid; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px;
+  transition:all 0.2s ease; background:white;
+}
+.preset-btn:hover { transform:translateY(-2px); }
+.preset-btn.green  { border-color:#86EFAC; color:#15803D; }
+.preset-btn.green:hover  { background:#F0FFF4; box-shadow:0 4px 14px rgba(0,200,83,0.2); }
+.preset-btn.blue   { border-color:#93C5FD; color:#1D4ED8; }
+.preset-btn.blue:hover   { background:#EFF6FF; box-shadow:0 4px 14px rgba(30,136,229,0.2); }
+.preset-btn.orange { border-color:#FDE68A; color:#92400E; }
+.preset-btn.orange:hover { background:#FFFBEB; box-shadow:0 4px 14px rgba(245,158,11,0.2); }
+.preset-btn.red    { border-color:#FCA5A5; color:#991B1B; }
+.preset-btn.red:hover    { background:#FFF5F5; box-shadow:0 4px 14px rgba(229,62,62,0.2); }
+.preset-btn.purple { border-color:#C4B5FD; color:#5B21B6; }
+.preset-btn.purple:hover { background:#F5F3FF; box-shadow:0 4px 14px rgba(91,33,182,0.2); }
+.preset-btn.active {
+  background:linear-gradient(135deg,#1E88E5,#00C853) !important;
+  color:white !important; border-color:transparent !important;
+  box-shadow:0 4px 16px rgba(30,136,229,0.35) !important;
+}
+/* Flash animation when preset applied */
+@keyframes fieldFlash {
+  0%,100% { background:#FAFCFF; }
+  40%      { background:rgba(30,136,229,0.08); }
+}
+.field-flash { animation:fieldFlash 0.45s ease; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container nav-inner">
+    <a href="/" class="nav-logo">
+      
+      <span>PipeGuard <span class="logo-ai">AI</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Home</a>
+      <a href="/predict" class="nav-link active">Predict</a>
+      <a href="/dashboard" class="nav-link">Dashboard</a>
+      <a href="/history" class="nav-link">History</a>
+    </div>
+    <a href="/dashboard" class="nav-cta">View Dashboard →</a>
+  </div>
+</nav>
+
+<div class="predict-page">
+  <div class="container">
+    <div class="predict-header">
+      <span class="section-tag">ML Prediction</span>
+      <h1 class="predict-title">Pipeline Failure Predictor</h1>
+      <p class="predict-sub">Enter your CI/CD pipeline run parameters below to get an instant AI-powered risk assessment.</p>
+    </div>
+
+    <!-- ── PRESET TEMPLATES BAR ── -->
+    <div class="preset-bar">
+      <span class="preset-label">⚡ Quick Presets:</span>
+      <button class="preset-btn green"  onclick="applyPreset('stable_main')">✅ Stable Main Build</button>
+      <button class="preset-btn blue"   onclick="applyPreset('feature_pr')">🔀 Feature PR</button>
+      <button class="preset-btn orange" onclick="applyPreset('staging_deploy')">🟡 Staging Deploy</button>
+      <button class="preset-btn red"    onclick="applyPreset('hotfix_deploy')">🚨 Hotfix Deploy</button>
+      <button class="preset-btn purple" onclick="applyPreset('weekend_deploy')">🌙 Weekend Deploy</button>
+      <button class="preset-btn" style="border-color:#CBD5E0;color:#718096;font-size:12px;" onclick="clearPreset()">✕ Clear</button>
+    </div>
+
+    <div class="form-card">
+      <div class="form-section-title">🔀 Pipeline Configuration</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Branch Type</label>
+          <select class="form-select" id="branch_type">
+            <option value="feature">feature</option>
+            <option value="main">main</option>
+            <option value="develop">develop</option>
+            <option value="hotfix">hotfix</option>
+            <option value="release">release</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pipeline Stage</label>
+          <select class="form-select" id="pipeline_stage">
+            <option value="build">build</option>
+            <option value="test">test</option>
+            <option value="integration">integration</option>
+            <option value="deploy">deploy</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cloud Provider</label>
+          <select class="form-select" id="cloud_provider">
+            <option value="AWS">AWS</option>
+            <option value="GCP">GCP</option>
+            <option value="Azure">Azure</option>
+            <option value="On-Prem">On-Prem</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Trigger Type</label>
+          <select class="form-select" id="trigger_type">
+            <option value="push">push</option>
+            <option value="pull_request">pull_request</option>
+            <option value="scheduled">scheduled</option>
+            <option value="manual">manual</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section-title">⏱️ Build Metrics</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Build Duration (seconds)</label>
+          <input type="number" class="form-input" id="build_duration_sec" value="300" min="30" max="3600"/>
+          <span class="form-hint">Typical range: 30–3600s</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Commit Frequency (per day)</label>
+          <input type="number" class="form-input" id="commit_frequency" value="5" min="0" max="25"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Build Queue Time (seconds)</label>
+          <input type="number" class="form-input" id="build_queue_time_sec" value="30" min="0" max="600"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Test Execution Time (seconds)</label>
+          <input type="number" class="form-input" id="test_execution_time_sec" value="120" min="0" max="1800"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Artifact Size (MB)</label>
+          <input type="number" class="form-input" id="artifact_size_mb" value="50" min="1" max="2000"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Retry Count</label>
+          <select class="form-select" id="retry_count">
+            <option value="0">0 (No retries)</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3+</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-section-title">🧪 Test Quality</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Test Pass Rate: <span id="tpr-val">85</span>%</label>
+          <input type="range" class="form-range" id="test_pass_rate" min="0" max="100" value="85"
+                 oninput="document.getElementById('tpr-val').textContent=this.value"/>
+          <div class="range-val"><span>0%</span><span>100%</span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Code Coverage: <span id="cc-val">70</span>%</label>
+          <input type="range" class="form-range" id="code_coverage" min="0" max="100" value="70"
+                 oninput="document.getElementById('cc-val').textContent=this.value"/>
+          <div class="range-val"><span>0%</span><span>100%</span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Error Count</label>
+          <input type="number" class="form-input" id="error_count" value="0" min="0" max="50"/>
+          <span class="form-hint">Errors in build/test logs</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Warning Count</label>
+          <input type="number" class="form-input" id="warning_count" value="5" min="0" max="100"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Flaky Test Count</label>
+          <input type="number" class="form-input" id="flaky_test_count" value="0" min="0" max="15"/>
+          <span class="form-hint">Non-deterministic test failures</span>
+        </div>
+        <div class="form-group" style="justify-content:center;padding-top:20px;">
+          <div class="toggle-wrap">
+            <input type="checkbox" class="toggle-input" id="timeout_occurred"/>
+            <label class="toggle-label" for="timeout_occurred"></label>
+            <span class="toggle-text">Timeout Occurred</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section-title">🖥️ Infrastructure Metrics</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">CPU Usage: <span id="cpu-val">50</span>%</label>
+          <input type="range" class="form-range" id="cpu_usage_pct" min="0" max="100" value="50"
+                 oninput="document.getElementById('cpu-val').textContent=this.value"/>
+          <div class="range-val"><span>0%</span><span>100%</span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Memory Usage: <span id="mem-val">55</span>%</label>
+          <input type="range" class="form-range" id="memory_usage_pct" min="0" max="100" value="55"
+                 oninput="document.getElementById('mem-val').textContent=this.value"/>
+          <div class="range-val"><span>0%</span><span>100%</span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Network Latency (ms)</label>
+          <input type="number" class="form-input" id="network_latency_ms" value="50" min="5" max="2000"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Infra Cost Estimate ($)</label>
+          <input type="number" class="form-input" id="infra_cost_estimate" value="5" min="0.5" max="100" step="0.5"/>
+        </div>
+      </div>
+
+      <div class="form-section-title">👥 Code Change Metrics</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Changed Files</label>
+          <input type="number" class="form-input" id="num_changed_files" value="10" min="1" max="200"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contributors</label>
+          <input type="number" class="form-input" id="num_contributors" value="3" min="1" max="15"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dependency Updates</label>
+          <input type="number" class="form-input" id="dependency_updates" value="2" min="0" max="20"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Day of Week</label>
+          <select class="form-select" id="day_of_week">
+            <option value="0">Monday</option><option value="1">Tuesday</option>
+            <option value="2">Wednesday</option><option value="3">Thursday</option>
+            <option value="4">Friday</option><option value="5">Saturday</option>
+            <option value="6">Sunday</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Hour of Day (0–23)</label>
+          <input type="number" class="form-input" id="hour_of_day" value="10" min="0" max="23"/>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="submit-btn" onclick="submitPrediction()">
+        <span id="btn-text">🔍 Predict Pipeline Outcome</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="nav-logo"><span>PipeGuard <span class="logo-ai">AI</span></span></div>
+    <div style="color:#718096;font-size:13px;">CI/CD Pipeline Failure Prediction System · CatBoost ML</div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+// ── PRESET TEMPLATES ─────────────────────────────────────────────────────────
+const PRESETS = {
+  // ~0% prob → LOW risk → SUCCESS ✅
+  stable_main: {
+    label: 'Stable Main Build',
+    branch_type:'main', pipeline_stage:'build', cloud_provider:'AWS', trigger_type:'pull_request',
+    build_duration_sec:185, commit_frequency:6, test_pass_rate:96, code_coverage:84,
+    error_count:0, warning_count:3, build_queue_time_sec:14, cpu_usage_pct:38,
+    memory_usage_pct:42, network_latency_ms:32, num_changed_files:8, num_contributors:2,
+    dependency_updates:1, retry_count:0, test_execution_time_sec:88, infra_cost_estimate:3,
+    timeout_occurred:false, flaky_test_count:0, artifact_size_mb:48, day_of_week:1, hour_of_day:10,
+  },
+  // ~28% prob → borderline LOW risk 🔀
+  feature_pr: {
+    label: 'Feature PR',
+    branch_type:'feature', pipeline_stage:'test', cloud_provider:'GCP', trigger_type:'pull_request',
+    build_duration_sec:420, commit_frequency:4, test_pass_rate:83, code_coverage:66,
+    error_count:2, warning_count:14, build_queue_time_sec:55, cpu_usage_pct:64,
+    memory_usage_pct:67, network_latency_ms:110, num_changed_files:30, num_contributors:3,
+    dependency_updates:4, retry_count:0, test_execution_time_sec:220, infra_cost_estimate:8,
+    timeout_occurred:false, flaky_test_count:2, artifact_size_mb:180, day_of_week:2, hour_of_day:14,
+  },
+  // ~46% prob → MEDIUM risk ⚠️ (genuine borderline case)
+  staging_deploy: {
+    label: 'Staging Deploy',
+    branch_type:'release', pipeline_stage:'build', cloud_provider:'Azure', trigger_type:'pull_request',
+    build_duration_sec:351, commit_frequency:4, test_pass_rate:90, code_coverage:75,
+    error_count:0, warning_count:2, build_queue_time_sec:35, cpu_usage_pct:72,
+    memory_usage_pct:50, network_latency_ms:80, num_changed_files:19, num_contributors:2,
+    dependency_updates:2, retry_count:0, test_execution_time_sec:112, infra_cost_estimate:4,
+    timeout_occurred:false, flaky_test_count:2, artifact_size_mb:113, day_of_week:2, hour_of_day:17,
+  },
+  // ~99% prob → HIGH risk → FAILURE 🚨
+  hotfix_deploy: {
+    label: 'Hotfix Deploy',
+    branch_type:'hotfix', pipeline_stage:'deploy', cloud_provider:'On-Prem', trigger_type:'manual',
+    build_duration_sec:2600, commit_frequency:1, test_pass_rate:44, code_coverage:31,
+    error_count:17, warning_count:62, build_queue_time_sec:360, cpu_usage_pct:89,
+    memory_usage_pct:91, network_latency_ms:980, num_changed_files:130, num_contributors:8,
+    dependency_updates:15, retry_count:3, test_execution_time_sec:1300, infra_cost_estimate:75,
+    timeout_occurred:true, flaky_test_count:10, artifact_size_mb:1400, day_of_week:6, hour_of_day:2,
+  },
+  // ~92% prob → HIGH risk → FAILURE 🌙
+  weekend_deploy: {
+    label: 'Weekend Deploy',
+    branch_type:'release', pipeline_stage:'deploy', cloud_provider:'AWS', trigger_type:'manual',
+    build_duration_sec:1600, commit_frequency:2, test_pass_rate:60, code_coverage:46,
+    error_count:9, warning_count:38, build_queue_time_sec:230, cpu_usage_pct:82,
+    memory_usage_pct:85, network_latency_ms:560, num_changed_files:85, num_contributors:6,
+    dependency_updates:11, retry_count:2, test_execution_time_sec:850, infra_cost_estimate:42,
+    timeout_occurred:true, flaky_test_count:6, artifact_size_mb:850, day_of_week:5, hour_of_day:23,
+  },
+};
+
+let _activePreset = null;
+
+function applyPreset(key) {
+  const p = PRESETS[key];
+  if (!p) return;
+
+  // Highlight active button
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  const btns = document.querySelectorAll('.preset-btn');
+  const presetKeys = ['stable_main','feature_pr','staging_deploy','hotfix_deploy','weekend_deploy'];
+  const idx = presetKeys.indexOf(key);
+  if (idx >= 0) btns[idx].classList.add('active');
+  _activePreset = key;
+
+  // Helper: flash a field
+  function flash(el) {
+    if (!el) return;
+    el.classList.remove('field-flash');
+    void el.offsetWidth; // reflow
+    el.classList.add('field-flash');
+  }
+
+  // Apply each field
+  const setSelect = (id, val) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = val; flash(el);
+  };
+  const setNum = (id, val) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = val; flash(el);
+  };
+  const setRange = (id, val, displayId) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = val;
+    if (displayId) document.getElementById(displayId).textContent = val;
+    flash(el);
+  };
+  const setToggle = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.checked = val;
+  };
+
+  setSelect('branch_type',    p.branch_type);
+  setSelect('pipeline_stage', p.pipeline_stage);
+  setSelect('cloud_provider', p.cloud_provider);
+  setSelect('trigger_type',   p.trigger_type);
+  setSelect('day_of_week',    p.day_of_week);
+  setSelect('retry_count',    p.retry_count);
+
+  setNum('build_duration_sec',     p.build_duration_sec);
+  setNum('commit_frequency',       p.commit_frequency);
+  setNum('error_count',            p.error_count);
+  setNum('warning_count',          p.warning_count);
+  setNum('build_queue_time_sec',   p.build_queue_time_sec);
+  setNum('network_latency_ms',     p.network_latency_ms);
+  setNum('num_changed_files',      p.num_changed_files);
+  setNum('num_contributors',       p.num_contributors);
+  setNum('dependency_updates',     p.dependency_updates);
+  setNum('test_execution_time_sec',p.test_execution_time_sec);
+  setNum('infra_cost_estimate',    p.infra_cost_estimate);
+  setNum('flaky_test_count',       p.flaky_test_count);
+  setNum('artifact_size_mb',       p.artifact_size_mb);
+  setNum('hour_of_day',            p.hour_of_day);
+
+  setRange('test_pass_rate', p.test_pass_rate, 'tpr-val');
+  setRange('code_coverage',  p.code_coverage,  'cc-val');
+  setRange('cpu_usage_pct',  p.cpu_usage_pct,  'cpu-val');
+  setRange('memory_usage_pct', p.memory_usage_pct, 'mem-val');
+
+  setToggle('timeout_occurred', p.timeout_occurred);
+}
+
+function clearPreset() {
+  _activePreset = null;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+}
+
+async function submitPrediction() {
+  const btn     = document.getElementById('submit-btn');
+  const btnText = document.getElementById('btn-text');
+  btn.classList.add('loading');
+  btnText.textContent = '⏳ Analyzing pipeline…';
+
+  const inputs = {
+    branch_type:            document.getElementById('branch_type').value,
+    pipeline_stage:         document.getElementById('pipeline_stage').value,
+    cloud_provider:         document.getElementById('cloud_provider').value,
+    trigger_type:           document.getElementById('trigger_type').value,
+    build_duration_sec:     +document.getElementById('build_duration_sec').value,
+    commit_frequency:       +document.getElementById('commit_frequency').value,
+    test_pass_rate:         +document.getElementById('test_pass_rate').value,
+    code_coverage:          +document.getElementById('code_coverage').value,
+    error_count:            +document.getElementById('error_count').value,
+    warning_count:          +document.getElementById('warning_count').value,
+    build_queue_time_sec:   +document.getElementById('build_queue_time_sec').value,
+    cpu_usage_pct:          +document.getElementById('cpu_usage_pct').value,
+    memory_usage_pct:       +document.getElementById('memory_usage_pct').value,
+    network_latency_ms:     +document.getElementById('network_latency_ms').value,
+    num_changed_files:      +document.getElementById('num_changed_files').value,
+    num_contributors:       +document.getElementById('num_contributors').value,
+    dependency_updates:     +document.getElementById('dependency_updates').value,
+    retry_count:            +document.getElementById('retry_count').value,
+    test_execution_time_sec:+document.getElementById('test_execution_time_sec').value,
+    infra_cost_estimate:    +document.getElementById('infra_cost_estimate').value,
+    timeout_occurred:       document.getElementById('timeout_occurred').checked ? 1 : 0,
+    flaky_test_count:       +document.getElementById('flaky_test_count').value,
+    artifact_size_mb:       +document.getElementById('artifact_size_mb').value,
+    day_of_week:            +document.getElementById('day_of_week').value,
+    hour_of_day:            +document.getElementById('hour_of_day').value,
+  };
+
+  try {
+    const res  = await fetch('/api/predict', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(inputs),
+    });
+    const data = await res.json();
+
+    if (data.error) {
+      alert('Prediction error: ' + data.error);
+      btn.classList.remove('loading');
+      btnText.textContent = '🔍 Predict Pipeline Outcome';
+      return;
+    }
+
+    // Store result + inputs in sessionStorage, then navigate to result page
+    sessionStorage.setItem('pipeGuard_result', JSON.stringify(data));
+    sessionStorage.setItem('pipeGuard_inputs', JSON.stringify(inputs));
+    window.location.href = '/result';
+
+  } catch (e) {
+    alert('Connection error. Make sure the Flask server is running.');
+    btn.classList.remove('loading');
+    btnText.textContent = '🔍 Predict Pipeline Outcome';
+  }
+}
+</script>
+</body>
+</html>

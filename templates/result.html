@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Prediction Result — PipeGuard AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+<style>
+
+/* ─── RESULT PAGE ───────────────────────────────────────────────────────────── */
+/* FIX 1 & 7: Removed overflow:hidden — was clipping pulse ring animations
+   (verdict-icon-wrap::after has inset:-18px which goes outside its parent) */
+.result-page {
+  min-height: 100vh;
+  padding: 100px 0 60px;
+  background: #F0F9FF;
+  position: relative;
+}
+.result-page::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 700px 400px at 5% 10%,  rgba(30,136,229,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 600px 400px at 95% 90%, rgba(0,200,83,0.07)   0%, transparent 70%);
+  pointer-events: none; z-index: 0;
+}
+.result-page > .container { position: relative; z-index: 1; }
+
+/* ─── BREADCRUMB ────────────────────────────────────────────────────────────── */
+.breadcrumb {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: #718096; margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+.breadcrumb a          { color: #1E88E5; text-decoration: none; font-weight: 600; }
+.breadcrumb a:hover    { text-decoration: underline; }
+.breadcrumb-sep        { color: #CBD5E0; }
+/* FIX 5: timestamp is its own element, not wrapped in .breadcrumb-sep */
+.breadcrumb-ts {
+  margin-left: auto;
+  font-size: 11px; color: #A0AEC0; font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ─── VERDICT HERO ──────────────────────────────────────────────────────────── */
+/* All colours applied via JS inline styles — no fragile descendant selectors.
+   heroClass only applied to .verdict-hero itself for reference, not for styling. */
+.verdict-hero {
+  border-radius: 28px;
+  padding: 44px 48px;
+  margin-bottom: 24px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  flex-wrap: wrap;
+  /* background, border, box-shadow set by JS via inline style */
+}
+
+/* Watermark: plain HTML element, not CSS ::before, so emoji renders correctly */
+.verdict-watermark {
+  position: absolute; right: 44px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 7.5rem; opacity: 0.07;
+  pointer-events: none; line-height: 1;
+  user-select: none;
+}
+
+/* Pulse ring icon — FIX: no z-index on wrap, so ::before/::after are not clipped */
+.verdict-icon-wrap {
+  position: relative; flex-shrink: 0;
+  width: 96px; height: 96px;
+}
+/* Pulse rings use CSS variable --ring-color set by JS */
+.verdict-icon-wrap::before,
+.verdict-icon-wrap::after {
+  content: '';
+  position: absolute; inset: -8px;
+  border-radius: 50%;
+  border: 2px solid var(--ring-color, rgba(30,136,229,0.4));
+  animation: pulseRing 2.2s ease-out infinite;
+}
+.verdict-icon-wrap::after { animation-delay: 0.7s; inset: -20px; }
+@keyframes pulseRing {
+  0%   { transform: scale(1);    opacity: 0.85; }
+  100% { transform: scale(1.6);  opacity: 0; }
+}
+.verdict-icon {
+  width: 96px; height: 96px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.5rem; position: relative;
+  /* background set by JS */
+}
+
+/* Text block — colours set by JS inline styles */
+.verdict-text { flex: 1; min-width: 220px; }
+
+/* Risk tag — e.g. "✅ LOW RISK" / "⚠️ MEDIUM RISK" / "🚨 HIGH RISK" */
+.verdict-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 16px; border-radius: 100px;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.5px;
+  margin-bottom: 14px;
+  /* background + color set by JS */
+}
+
+/* Primary verdict — SUCCESS or FAILURE */
+.verdict-label {
+  font-family: 'Exo 2', sans-serif;
+  font-size: clamp(2.4rem, 6vw, 3.4rem);
+  font-weight: 900; line-height: 1.05;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+  /* color set by JS */
+}
+
+/* Probability + risk line */
+.verdict-desc {
+  font-size: 1rem; color: #374151;
+  line-height: 1.5; font-weight: 600;
+  margin-bottom: 4px;
+}
+
+/* Meta pills row */
+.verdict-meta {
+  display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px;
+}
+.verdict-meta-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 13px; border-radius: 100px;
+  font-size: 12px; font-weight: 600; color: #374151;
+  background: rgba(255,255,255,0.75);
+  border: 1px solid rgba(0,0,0,0.09);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+/* FIX 8: Removed margin-left:auto from prob-ring-wrap — it breaks on flex-wrap.
+   Use a separate flex-shrink:0 block that stays anchored right when space allows. */
+.prob-ring-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 8px; flex-shrink: 0;
+}
+.prob-ring {
+  width: 128px; height: 128px;
+  border-radius: 50%;
+  background: white;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.09);
+  position: relative;
+}
+.prob-ring-svg {
+  position: absolute; inset: 0;
+  transform: rotate(-90deg);
+}
+.prob-ring-track { fill: none; stroke: #EDF2F7; stroke-width: 9; }
+.prob-ring-fill  {
+  fill: none; stroke-width: 9;
+  stroke-linecap: round;
+  stroke-dasharray: 339.3;
+  stroke-dashoffset: 339.3;
+  transition: stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1);
+}
+.prob-val {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 1.55rem; font-weight: 900;
+  line-height: 1; position: relative; z-index: 1;
+}
+.prob-lbl {
+  font-size: 9px; font-weight: 700; color: #718096;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  position: relative; z-index: 1; margin-top: 3px;
+}
+.prob-ring-label { font-size: 11px; color: #4A5568; font-weight: 600; text-align: center; }
+
+/* ─── METRICS STRIP ─────────────────────────────────────────────────────────── */
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+/* FIX 9: Add entrance animation to metric pills */
+.metric-pill {
+  background: white;
+  border-radius: 14px;
+  padding: 18px 10px;
+  text-align: center;
+  border: 1px solid #E8F0FE;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  opacity: 0;
+  animation: pillFadeUp 0.4s ease forwards;
+}
+.metric-pill:nth-child(1) { animation-delay: 0.05s; }
+.metric-pill:nth-child(2) { animation-delay: 0.10s; }
+.metric-pill:nth-child(3) { animation-delay: 0.15s; }
+.metric-pill:nth-child(4) { animation-delay: 0.20s; }
+.metric-pill:nth-child(5) { animation-delay: 0.25s; }
+.metric-pill:nth-child(6) { animation-delay: 0.30s; }
+.metric-pill:nth-child(7) { animation-delay: 0.35s; }
+.metric-pill:nth-child(8) { animation-delay: 0.40s; }
+@keyframes pillFadeUp {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.metric-pill:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 24px rgba(30,136,229,0.12);
+}
+.metric-pill-icon { font-size: 1.2rem; margin-bottom: 7px; }
+.metric-pill-val  {
+  font-family: 'Exo 2', sans-serif;
+  font-size: 1.05rem; font-weight: 800; color: #1A2744;
+  margin-bottom: 4px; line-height: 1.2;
+  word-break: break-word;
+}
+.metric-pill-lbl  { font-size: 9.5px; color: #718096; font-weight: 600; line-height: 1.3; }
+
+/* ─── DETAIL GRID ───────────────────────────────────────────────────────────── */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+/* FIX 10: Add coloured top accent line per card */
+.detail-card {
+  background: white;
+  border-radius: 18px;
+  padding: 28px 26px;
+  border: 1px solid #E8F0FE;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+  border-top: 3px solid transparent;
+  transition: box-shadow 0.25s ease;
+}
+.detail-card.risk-card  { border-top-color: #FCA5A5; }
+.detail-card.rec-card   { border-top-color: #86EFAC; }
+.detail-card:hover      { box-shadow: 0 8px 28px rgba(30,136,229,0.10); }
+
+.detail-card-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid #F0F4F8;
+}
+.detail-card-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; flex-shrink: 0;
+}
+.icon-red    { background: #FEE2E2; }
+.icon-green  { background: #DCFCE7; }
+.detail-card-title { font-family: 'Exo 2', sans-serif; font-size: 0.93rem; font-weight: 700; color: #1A2744; }
+.detail-card-sub   { font-size: 11px; color: #A0AEC0; margin-top: 2px; }
+
+/* Risk factor rows */
+.risk-row {
+  display: flex; align-items: flex-start; gap: 11px;
+  padding: 10px 0;
+  border-bottom: 1px solid #F7FAFC;
+  animation: slideIn 0.35s ease both;
+}
+.risk-row:last-child { border: none; }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.risk-dot-wrap {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+.risk-dot-wrap.red    { background: #FEE2E2; }
+.risk-dot-wrap.green  { background: #DCFCE7; }
+.risk-dot-wrap.orange { background: #FEF3C7; }
+.risk-dot-inner { width: 8px; height: 8px; border-radius: 50%; }
+.risk-row-text  { font-size: 13px; color: #374151; line-height: 1.55; }
+
+/* Recommendation rows */
+.rec-row {
+  display: flex; align-items: flex-start; gap: 11px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: linear-gradient(135deg,#F0F9FF,#F0FFF4);
+  border-left: 3px solid #1E88E5;
+  margin-bottom: 9px;
+  font-size: 13px; color: #374151;
+  line-height: 1.55;
+  animation: slideIn 0.35s ease both;
+}
+.rec-row:last-child { margin-bottom: 0; }
+.rec-num {
+  width: 21px; height: 21px; border-radius: 50%;
+  background: linear-gradient(135deg,#1E88E5,#00C853);
+  color: white; font-size: 9.5px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+
+/* ─── INPUT SUMMARY ─────────────────────────────────────────────────────────── */
+.summary-card {
+  background: white;
+  border-radius: 18px;
+  padding: 28px 26px;
+  border: 1px solid #E8F0FE;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+  margin-bottom: 20px;
+  border-top: 3px solid #1E88E5;
+}
+.summary-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px; padding-bottom: 14px;
+  border-bottom: 1.5px solid #F0F4F8;
+  flex-wrap: wrap; gap: 10px;
+}
+.summary-title { font-family: 'Exo 2', sans-serif; font-size: 0.93rem; font-weight: 700; color: #1A2744; }
+/* FIX 11: minmax(150px) for better small-screen grid */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 9px;
+}
+.summary-item {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: #FAFCFF;
+  border: 1px solid #EDF2F7;
+}
+.summary-key { font-size: 9.5px; color: #A0AEC0; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+.summary-val { font-size: 12.5px; color: #2D3748; font-weight: 600; }
+
+.timestamp-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; color: #A0AEC0; font-weight: 600;
+  padding: 4px 10px; border-radius: 100px;
+  background: #F7FAFC; border: 1px solid #EDF2F7;
+  white-space: nowrap;
+}
+
+/* ─── ACTION BAR ────────────────────────────────────────────────────────────── */
+.action-bar {
+  display: flex; align-items: center; gap: 12px;
+  flex-wrap: wrap;
+  background: white;
+  border-radius: 18px;
+  padding: 22px 26px;
+  border: 1px solid #E8F0FE;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+}
+.action-bar-label { font-size: 12.5px; color: #718096; font-weight: 600; }
+/* FIX 12: Use Nunito for btn-action body text, Exo 2 only for emphasis */
+.btn-action {
+  padding: 11px 22px; border-radius: 10px;
+  font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 13px;
+  text-decoration: none; border: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px;
+  transition: all 0.22s ease;
+}
+.btn-secondary {
+  background: white; color: #1E88E5;
+  border: 2px solid #1E88E5;
+}
+.btn-secondary:hover { background: #EBF5FF; transform: translateY(-2px); }
+.btn-dashboard {
+  background: linear-gradient(135deg,#00C853,#00A844);
+  color: white;
+  box-shadow: 0 4px 14px rgba(0,200,83,0.25);
+}
+.btn-dashboard:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,200,83,0.35); }
+.btn-pdf {
+  margin-left: auto;
+  background: linear-gradient(135deg,#1A2744,#2D3748);
+  color: white;
+  box-shadow: 0 4px 14px rgba(26,39,68,0.22);
+}
+.btn-pdf:hover    { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(26,39,68,0.32); }
+.btn-pdf:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* ─── LOADING OVERLAY ───────────────────────────────────────────────────────── */
+/* FIX 4: Accurate text — prediction already done, just loading stored result */
+#loading-overlay {
+  position: fixed; inset: 0;
+  background: rgba(240,249,255,0.96);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 9999; gap: 18px;
+  backdrop-filter: blur(4px);
+}
+.loader-ring {
+  width: 60px; height: 60px; border-radius: 50%;
+  border: 5px solid #EDF2F7;
+  border-top-color: #1E88E5;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loader-text { font-family:'Exo 2',sans-serif; font-size:1.05rem; font-weight:700; color:#1A2744; }
+.loader-sub  { font-size:12.5px; color:#718096; }
+
+/* ─── NO DATA STATE ─────────────────────────────────────────────────────────── */
+/* FIX 3 & 6: display:none in HTML, padding-top for fixed navbar */
+#no-data {
+  text-align: center;
+  background: white; border-radius: 20px;
+  border: 2px dashed #CBD5E0;
+  max-width: 500px; margin: 0 auto;
+  padding: 80px 32px 60px;
+}
+.no-data-page {
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 100px 24px 60px;
+  background: #F0F9FF;
+}
+#no-data h2 { font-family:'Exo 2',sans-serif; color:#718096; margin-bottom:10px; font-size:1.3rem; }
+#no-data p  { color:#A0AEC0; font-size:13.5px; line-height:1.65; margin-bottom:24px; }
+.btn-back-predict {
+  padding: 12px 28px; border-radius: 10px;
+  background: linear-gradient(135deg,#1E88E5,#0D6EBF);
+  color: white; font-family:'Nunito',sans-serif; font-weight:700; font-size:13.5px;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  box-shadow: 0 4px 16px rgba(30,136,229,0.28);
+  transition: all 0.2s ease;
+}
+.btn-back-predict:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(30,136,229,0.38); }
+
+/* ─── RESPONSIVE ────────────────────────────────────────────────────────────── */
+@media(max-width: 900px) {
+  .metrics-strip { grid-template-columns: repeat(4, 1fr); }
+}
+@media(max-width: 600px) {
+  .metrics-strip      { grid-template-columns: repeat(2, 1fr); }
+  .verdict-hero       { padding: 30px 22px; gap: 20px; }
+  .detail-grid        { grid-template-columns: 1fr; }
+  .verdict-label      { font-size: 2rem; }
+  .prob-ring-wrap     { width: 100%; align-items: flex-start; flex-direction: row; gap: 16px; }
+  .prob-ring          { width: 100px; height: 100px; }
+  .prob-val           { font-size: 1.2rem; }
+  .action-bar         { flex-direction: column; align-items: stretch; }
+  .btn-pdf            { margin-left: 0; }
+  .breadcrumb-ts      { width: 100%; margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="navbar">
+  <div class="container nav-inner">
+    <a href="/" class="nav-logo">
+      <span>PipeGuard <span class="logo-ai">AI</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="/"          class="nav-link">Home</a>
+      <a href="/predict"   class="nav-link">Predict</a>
+      <a href="/dashboard" class="nav-link">Dashboard</a>
+      <a href="/history" class="nav-link">History</a>
+    </div>
+    <a href="/predict" class="nav-cta">New Prediction →</a>
+  </div>
+</nav>
+
+<!-- FIX 4: Accurate loading text -->
+<div id="loading-overlay">
+  <div class="loader-ring"></div>
+  <div class="loader-text">Loading Results</div>
+  <div class="loader-sub">Preparing your prediction report…</div>
+</div>
+
+<!-- FIX 3 & 6: display:none in HTML; proper centering wrapper for navbar offset -->
+<div class="no-data-page" id="no-data-page" style="display:none;">
+  <div id="no-data">
+    <div style="font-size:2.8rem;margin-bottom:16px;">🔍</div>
+    <h2>No Prediction Data Found</h2>
+    <p>It looks like you navigated here directly.<br/>Please fill in the pipeline form to generate a prediction.</p>
+    <a href="/predict" class="btn-back-predict">← Go to Prediction Form</a>
+  </div>
+</div>
+
+<!-- ── MAIN CONTENT ── -->
+<div class="result-page" id="main-content" style="display:none;">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <!-- FIX 5: timestamp uses .breadcrumb-ts, not wrapped inside .breadcrumb-sep -->
+    <div class="breadcrumb">
+      <a href="/">Home</a>
+      <span class="breadcrumb-sep">›</span>
+      <a href="/predict">Predict</a>
+      <span class="breadcrumb-sep">›</span>
+      <span>Result</span>
+      <span class="breadcrumb-ts">Generated: <span id="gen-time">—</span></span>
+    </div>
+
+    <!-- ── VERDICT HERO ── -->
+    <div class="verdict-hero" id="verdict-hero">
+      <!-- Watermark: HTML element so emoji renders correctly cross-browser -->
+      <div class="verdict-watermark" id="verdict-watermark" aria-hidden="true"></div>
+
+      <!-- Pulse ring icon -->
+      <div class="verdict-icon-wrap" id="verdict-icon-wrap">
+        <div class="verdict-icon" id="verdict-icon">—</div>
+      </div>
+
+      <!-- Text -->
+      <div class="verdict-text">
+        <div class="verdict-tag"   id="verdict-tag">—</div>
+        <div class="verdict-label" id="verdict-label">—</div>
+        <div class="verdict-desc"  id="verdict-desc">—</div>
+        <div class="verdict-meta"  id="verdict-meta"></div>
+      </div>
+
+      <!-- Probability ring -->
+      <div class="prob-ring-wrap">
+        <div class="prob-ring">
+          <svg class="prob-ring-svg" viewBox="0 0 120 120">
+            <circle class="prob-ring-track" cx="60" cy="60" r="54"/>
+            <circle class="prob-ring-fill" id="prob-ring-fill" cx="60" cy="60" r="54"/>
+          </svg>
+          <div class="prob-val" id="prob-val">0%</div>
+          <div class="prob-lbl">Failure Prob.</div>
+        </div>
+        <div class="prob-ring-label">Risk Level: <strong id="risk-level-lbl">—</strong></div>
+      </div>
+    </div>
+
+    <!-- ── METRICS STRIP ── -->
+    <div class="metrics-strip" id="metrics-strip"></div>
+
+    <!-- ── DETAIL GRID ── -->
+    <div class="detail-grid">
+      <div class="detail-card risk-card">
+        <div class="detail-card-header">
+          <div class="detail-card-icon icon-red">⚠️</div>
+          <div>
+            <div class="detail-card-title">Risk Factors Detected</div>
+            <div class="detail-card-sub">Metrics contributing to pipeline risk</div>
+          </div>
+        </div>
+        <div id="risk-factors-list"></div>
+      </div>
+      <div class="detail-card rec-card">
+        <div class="detail-card-header">
+          <div class="detail-card-icon icon-green">✅</div>
+          <div>
+            <div class="detail-card-title">Actionable Recommendations</div>
+            <div class="detail-card-sub">Steps to improve pipeline reliability</div>
+          </div>
+        </div>
+        <div id="recommendations-list"></div>
+      </div>
+    </div>
+
+    <!-- ── INPUT SUMMARY ── -->
+    <div class="summary-card">
+      <div class="summary-card-header">
+        <div>
+          <div class="summary-title">📋 Pipeline Input Summary</div>
+          <div style="font-size:11.5px;color:#A0AEC0;margin-top:3px;">All 25 parameters submitted for this prediction</div>
+        </div>
+        <div class="timestamp-badge">🕒 <span id="ts-badge">—</span></div>
+      </div>
+      <div class="summary-grid" id="input-summary-grid"></div>
+    </div>
+
+    <!-- ── ACTION BAR ── -->
+    <div class="action-bar">
+      <span class="action-bar-label">What's next?</span>
+      <a href="/predict"   class="btn-action btn-secondary">🔄 New Prediction</a>
+      <a href="/dashboard" class="btn-action btn-dashboard">📊 View Dashboard</a>
+      <a href="/"          class="btn-action btn-secondary">🏠 Home</a>
+      <button class="btn-action btn-pdf" id="pdf-btn" onclick="downloadPDF()">
+        <span id="pdf-btn-text">⬇️ Download PDF</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="nav-logo">
+      <span>PipeGuard <span class="logo-ai">AI</span></span>
+    </div>
+    <div style="color:#718096;font-size:13px;">
+      CI/CD Pipeline Failure Prediction System · CatBoost ML · Flask
+    </div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+const LABELS = {
+  branch_type:'Branch Type', pipeline_stage:'Pipeline Stage',
+  cloud_provider:'Cloud Provider', trigger_type:'Trigger Type',
+  build_duration_sec:'Build Duration (s)', commit_frequency:'Commit Frequency',
+  test_pass_rate:'Test Pass Rate (%)', code_coverage:'Code Coverage (%)',
+  error_count:'Error Count', warning_count:'Warning Count',
+  build_queue_time_sec:'Queue Time (s)', cpu_usage_pct:'CPU Usage (%)',
+  memory_usage_pct:'Memory Usage (%)', network_latency_ms:'Latency (ms)',
+  num_changed_files:'Changed Files', num_contributors:'Contributors',
+  dependency_updates:'Dep. Updates', retry_count:'Retry Count',
+  test_execution_time_sec:'Test Exec (s)', infra_cost_estimate:'Infra Cost ($)',
+  timeout_occurred:'Timeout', flaky_test_count:'Flaky Tests',
+  artifact_size_mb:'Artifact (MB)', day_of_week:'Day of Week',
+  hour_of_day:'Hour of Day',
+};
+const DAY_NAMES = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+function formatVal(key, val) {
+  if (key === 'timeout_occurred') return val ? 'Yes ⚠️' : 'No ✓';
+  if (key === 'day_of_week')      return DAY_NAMES[val] || val;
+  if (key === 'hour_of_day')      return `${String(val).padStart(2,'0')}:00`;
+  if (typeof val === 'number')    return Number.isInteger(val) ? val : parseFloat(val.toFixed(1));
+  return val;
+}
+
+function buildMetricsStrip(data, inputs) {
+  // Prediction pill: green for SUCCESS, red for FAILURE (not risk_color which is amber for MEDIUM)
+  const predColor  = data.label === 'SUCCESS' ? '#059669' : '#DC2626';
+  const riskColor  = data.risk_color;  // used for probability and risk-level pills only
+
+  return [
+    { icon:'🎯', val: data.label,                      lbl:'Prediction',    color: predColor  },
+    { icon:'📊', val: data.probability + '%',          lbl:'Failure Prob.', color: riskColor  },
+    { icon:'🚦', val: data.risk_level,                 lbl:'Risk Level',    color: riskColor  },
+    { icon:'⏱️', val: inputs.build_duration_sec + 's', lbl:'Build Duration' },
+    { icon:'🧪', val: inputs.test_pass_rate + '%',     lbl:'Test Pass Rate' },
+    { icon:'💻', val: inputs.cpu_usage_pct + '%',      lbl:'CPU Usage'      },
+    { icon:'🌐', val: inputs.network_latency_ms + 'ms',lbl:'Net Latency'    },
+    { icon:'🔁', val: inputs.retry_count,              lbl:'Retry Count'    },
+  ].map(it => `
+    <div class="metric-pill">
+      <div class="metric-pill-icon">${it.icon}</div>
+      <div class="metric-pill-val"${it.color ? ` style="color:${it.color}"` : ''}>${it.val}</div>
+      <div class="metric-pill-lbl">${it.lbl}</div>
+    </div>`).join('');
+}
+
+function buildRiskFactors(factors, riskLevel) {
+  const cls  = riskLevel === 'LOW'    ? 'green'
+             : riskLevel === 'HIGH'   ? 'red'
+             :                          'orange';
+  const dot  = riskLevel === 'LOW'    ? '#00C853'
+             : riskLevel === 'HIGH'   ? '#E53E3E'
+             :                          '#F59E0B';
+  return factors.map((f, i) => `
+    <div class="risk-row" style="animation-delay:${i*0.06}s">
+      <div class="risk-dot-wrap ${cls}">
+        <div class="risk-dot-inner" style="background:${dot}"></div>
+      </div>
+      <span class="risk-row-text">${f}</span>
+    </div>`).join('');
+}
+
+function buildRecommendations(recs) {
+  return recs.map((r, i) => `
+    <div class="rec-row" style="animation-delay:${i*0.07}s">
+      <div class="rec-num">${i+1}</div>
+      <span>${r}</span>
+    </div>`).join('');
+}
+
+function buildInputSummary(inputs) {
+  return Object.entries(LABELS).map(([key, label]) => {
+    const val = inputs[key] !== undefined ? formatVal(key, inputs[key]) : '—';
+    return `
+      <div class="summary-item">
+        <span class="summary-key">${label}</span>
+        <span class="summary-val">${val}</span>
+      </div>`;
+  }).join('');
+}
+
+function animateRing(probability, color) {
+  const fill = document.getElementById('prob-ring-fill');
+  fill.style.stroke = color;
+  const offset = 339.3 * (1 - probability / 100);
+  setTimeout(() => { fill.style.strokeDashoffset = offset; }, 350);
+
+  const valEl = document.getElementById('prob-val');
+  valEl.style.color = color;
+  let current = 0;
+  const step = probability / 60;
+  const timer = setInterval(() => {
+    current = Math.min(current + step, probability);
+    valEl.textContent = Math.round(current) + '%';
+    if (current >= probability) clearInterval(timer);
+  }, 16);
+}
+
+let _pageResult = null;
+let _pageInputs = null;
+
+async function downloadPDF() {
+  if (!_pageResult || !_pageInputs) {
+    alert('No prediction data available. Please run a prediction first.');
+    return;
+  }
+  const btn     = document.getElementById('pdf-btn');
+  const btnText = document.getElementById('pdf-btn-text');
+  btn.disabled  = true;
+  btnText.textContent = '⏳ Generating PDF…';
+  try {
+    const res = await fetch('/api/download-pdf', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ result: _pageResult, inputs: _pageInputs }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      alert('PDF error: ' + (err.error || res.statusText));
+      return;
+    }
+    const blob     = await res.blob();
+    const url      = URL.createObjectURL(blob);
+    const a        = document.createElement('a');
+    a.href         = url;
+    a.download     = `pipeguard_report_${new Date().toISOString().slice(0,10)}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    btnText.textContent = '✅ Downloaded!';
+    setTimeout(() => { btnText.textContent = '⬇️ Download PDF'; }, 2500);
+  } catch (e) {
+    alert('Download failed: ' + e.message);
+    btnText.textContent = '⬇️ Download PDF';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const overlay = document.getElementById('loading-overlay');
+
+  let result, inputs;
+  try {
+    result = JSON.parse(sessionStorage.getItem('pipeGuard_result'));
+    inputs = JSON.parse(sessionStorage.getItem('pipeGuard_inputs'));
+  } catch(e) {}
+
+  if (!result || !inputs) {
+    overlay.style.display = 'none';
+    document.getElementById('no-data-page').style.display = 'flex';
+    return;
+  }
+
+  // ── Verdict Hero ─────────────────────────────────────────────────────────────
+  // Theme is driven by BOTH prediction (SUCCESS/FAILURE) AND risk_level.
+  //
+  // SUCCESS predictions always show GREEN — it's a positive result.
+  //   SUCCESS + LOW    → strong green
+  //   SUCCESS + MEDIUM → softer green (borderline pass, still a pass)
+  //
+  // FAILURE predictions show severity colour:
+  //   FAILURE + MEDIUM → amber/orange (moderate failure)
+  //   FAILURE + HIGH   → red (critical failure)
+  //
+  // This means the user immediately understands:
+  //   Green = safe to deploy   |   Amber = failed with moderate risk
+  //   Red   = failed with high risk
+
+  const isSuccess = result.label === 'SUCCESS';
+  const riskLevel = (result.risk_level || 'HIGH').toUpperCase();
+
+  // Build a composite key: "SUCCESS_LOW", "SUCCESS_MEDIUM", "FAILURE_MEDIUM", "FAILURE_HIGH"
+  const themeKey = `${result.label}_${riskLevel}`;
+
+  const THEMES = {
+    // ── SUCCESS variants — always green ──────────────────────────────────────
+    SUCCESS_LOW: {
+      bg:      'linear-gradient(135deg,#F0FFF8 0%,#DCFCE7 55%,#F0FFF8 100%)',
+      border:  '#6EE7B7',
+      shadow:  'rgba(0,200,83,0.15)',
+      accent:  '#059669',            // deep emerald
+      text:    '#064E3B',            // very dark green
+      tagBg:   'rgba(5,150,105,0.12)',
+      iconBg:  'linear-gradient(135deg,#D1FAE5,#A7F3D0)',
+      ringCSS: 'rgba(5,150,105,0.40)',
+      icon:    '✅',
+      tag:     '✅  PASSED  —  LOW RISK',
+    },
+    SUCCESS_MEDIUM: {
+      // Borderline pass — slightly warmer green to indicate "proceed with care"
+      bg:      'linear-gradient(135deg,#F0FFF8 0%,#D1FAE5 55%,#F0FFF8 100%)',
+      border:  '#86EFAC',
+      shadow:  'rgba(16,185,129,0.13)',
+      accent:  '#10B981',            // medium emerald
+      text:    '#065F46',
+      tagBg:   'rgba(16,185,129,0.12)',
+      iconBg:  'linear-gradient(135deg,#D1FAE5,#6EE7B7)',
+      ringCSS: 'rgba(16,185,129,0.38)',
+      icon:    '✅',
+      tag:     '✅  PASSED  —  MEDIUM RISK',
+    },
+
+    // ── FAILURE variants — severity-coded ────────────────────────────────────
+    FAILURE_LOW: {
+      // Unusual but possible — failure with low probability (noise/flip case)
+      bg:      'linear-gradient(135deg,#FFFBEB 0%,#FEF3C7 55%,#FFFBEB 100%)',
+      border:  '#FCD34D',
+      shadow:  'rgba(245,158,11,0.13)',
+      accent:  '#D97706',
+      text:    '#78350F',
+      tagBg:   'rgba(217,119,6,0.11)',
+      iconBg:  'linear-gradient(135deg,#FEF3C7,#FDE68A)',
+      ringCSS: 'rgba(217,119,6,0.38)',
+      icon:    '⚠️',
+      tag:     '⚠️  FAILED  —  LOW RISK',
+    },
+    FAILURE_MEDIUM: {
+      bg:      'linear-gradient(135deg,#FFF7ED 0%,#FFEDD5 55%,#FFF7ED 100%)',
+      border:  '#FDBA74',
+      shadow:  'rgba(234,88,12,0.13)',
+      accent:  '#EA580C',            // orange-red
+      text:    '#7C2D12',            // dark orange-red
+      tagBg:   'rgba(234,88,12,0.11)',
+      iconBg:  'linear-gradient(135deg,#FFEDD5,#FED7AA)',
+      ringCSS: 'rgba(234,88,12,0.38)',
+      icon:    '⚠️',
+      tag:     '⚠️  FAILED  —  MEDIUM RISK',
+    },
+    FAILURE_HIGH: {
+      bg:      'linear-gradient(135deg,#FFF5F5 0%,#FEE2E2 55%,#FFF5F5 100%)',
+      border:  '#FCA5A5',
+      shadow:  'rgba(220,38,38,0.15)',
+      accent:  '#DC2626',            // red
+      text:    '#7F1D1D',            // dark red
+      tagBg:   'rgba(220,38,38,0.11)',
+      iconBg:  'linear-gradient(135deg,#FEE2E2,#FECACA)',
+      ringCSS: 'rgba(220,38,38,0.40)',
+      icon:    '❌',
+      tag:     '❌  FAILED  —  HIGH RISK',
+    },
+  };
+
+  // Pick theme — fall back gracefully for any unexpected combination
+  const T = THEMES[themeKey]
+         || THEMES[`${result.label}_HIGH`]
+         || (isSuccess ? THEMES.SUCCESS_LOW : THEMES.FAILURE_HIGH);
+
+  // 1. Hero container
+  const hero = document.getElementById('verdict-hero');
+  hero.style.background = T.bg;
+  hero.style.border     = `2px solid ${T.border}`;
+  hero.style.boxShadow  = `0 12px 48px ${T.shadow}`;
+
+  // 2. Watermark emoji (HTML element — reliable cross-browser)
+  document.getElementById('verdict-watermark').textContent = T.icon;
+
+  // 3. Icon circle
+  const iconEl        = document.getElementById('verdict-icon');
+  iconEl.textContent  = T.icon;
+  iconEl.style.background = T.iconBg;
+
+  // 4. Pulse ring colour via CSS custom property
+  document.getElementById('verdict-icon-wrap')
+          .style.setProperty('--ring-color', T.ringCSS);
+
+  // 5. Risk tag  e.g. "✅ PASSED — LOW RISK"
+  const tagEl         = document.getElementById('verdict-tag');
+  tagEl.textContent   = T.tag;
+  tagEl.style.cssText = `background:${T.tagBg}; color:${T.text};`;
+
+  // 6. Main verdict label — SUCCESS or FAILURE (large, bold, the key answer)
+  const labelEl       = document.getElementById('verdict-label');
+  labelEl.textContent = result.label;
+  labelEl.style.color = T.text;
+
+  // 7. Description: probability + risk level
+  document.getElementById('verdict-desc').textContent =
+    `${result.probability}% failure probability  ·  Risk level: ${riskLevel}`;
+
+  // 8. Meta pills — branch / stage / cloud / trigger
+  document.getElementById('verdict-meta').innerHTML =
+    `<span class="verdict-meta-pill">🔀 ${inputs.branch_type}</span>` +
+    `<span class="verdict-meta-pill">⚙️ ${inputs.pipeline_stage}</span>` +
+    `<span class="verdict-meta-pill">☁️ ${inputs.cloud_provider}</span>` +
+    `<span class="verdict-meta-pill">⏰ ${inputs.trigger_type}</span>`;
+
+  // 9. Probability ring label
+  document.getElementById('risk-level-lbl').textContent = riskLevel;
+  document.getElementById('risk-level-lbl').style.color = T.text;
+
+  // 10. Animate ring — use T.accent so ring colour always matches label colour
+  animateRing(result.probability, T.accent);
+
+  const now = new Date().toLocaleString();
+  document.getElementById('gen-time').textContent = now;
+  document.getElementById('ts-badge').textContent = now;
+
+  document.getElementById('metrics-strip').innerHTML        = buildMetricsStrip(result, inputs);
+  document.getElementById('risk-factors-list').innerHTML    = buildRiskFactors(result.risk_factors, result.risk_level);
+  document.getElementById('recommendations-list').innerHTML = buildRecommendations(result.recommendations);
+  document.getElementById('input-summary-grid').innerHTML   = buildInputSummary(inputs);
+
+  overlay.style.display = 'none';
+  const main = document.getElementById('main-content');
+  main.style.display   = 'block';
+  main.style.opacity   = '0';
+  main.style.transform = 'translateY(16px)';
+  requestAnimationFrame(() => {
+    main.style.transition = 'opacity 0.45s ease, transform 0.45s ease';
+    main.style.opacity    = '1';
+    main.style.transform  = 'translateY(0)';
+  });
+
+  _pageResult = result;
+  _pageInputs = inputs;
+  sessionStorage.removeItem('pipeGuard_result');
+  sessionStorage.removeItem('pipeGuard_inputs');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1174 @@
+[
+  {
+    "id": "07557764-1902-415e-9ca2-2c3ef8d1444a",
+    "timestamp": "2026-04-08 15:20:52",
+    "inputs": {
+      "branch_type": "develop",
+      "pipeline_stage": "integration",
+      "cloud_provider": "Azure",
+      "trigger_type": "pull_request",
+      "build_duration_sec": 30089.0,
+      "commit_frequency": 5899.0,
+      "test_pass_rate": 38.0,
+      "code_coverage": 32.0,
+      "error_count": 99.0,
+      "warning_count": 49.0,
+      "build_queue_time_sec": 30494.0,
+      "cpu_usage_pct": 19.0,
+      "memory_usage_pct": 28.0,
+      "network_latency_ms": 747.0,
+      "num_changed_files": 49.0,
+      "num_contributors": 446.0,
+      "dependency_updates": 44.0,
+      "retry_count": 3.0,
+      "test_execution_time_sec": 120448.0,
+      "infra_cost_estimate": 44.0,
+      "timeout_occurred": 1,
+      "flaky_test_count": 47.0,
+      "artifact_size_mb": 50444.0,
+      "day_of_week": 4,
+      "hour_of_day": 14
+    },
+    "result": {
+      "prediction": 1,
+      "label": "FAILURE",
+      "probability": 53.12,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "High error count (99 errors)",
+        "Low test pass rate (38.0%)",
+        "Insufficient code coverage (32.0%)",
+        "Timeout event detected in this pipeline run",
+        "Multiple retries (3\u00d7)",
+        "Flaky tests detected (47)",
+        "High network latency (747 ms)",
+        "Long build time (30089 sec)",
+        "Many dependency updates (44)"
+      ],
+      "recommendations": [
+        "Investigate and fix build errors before promoting to next stage.",
+        "Review failing tests \u2014 improve stability before deployment.",
+        "Increase test coverage to \u226570% before proceeding to deploy.",
+        "Fix flaky tests \u2014 a top predictor of pipeline instability.",
+        "Find root cause of retries to prevent cascading failures.",
+        "Check network config; consider regional routing optimisation.",
+        "Review timeout thresholds and split long-running pipeline jobs."
+      ]
+    }
+  },
+  {
+    "id": "cec4e699-3855-4588-afd5-a3653978a999",
+    "timestamp": "2026-04-08 15:19:17",
+    "inputs": {
+      "branch_type": "feature",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "push",
+      "build_duration_sec": 9000.0,
+      "commit_frequency": 9.0,
+      "test_pass_rate": 21.0,
+      "code_coverage": 86.0,
+      "error_count": 99.0,
+      "warning_count": 5.0,
+      "build_queue_time_sec": 563.0,
+      "cpu_usage_pct": 71.0,
+      "memory_usage_pct": 19.0,
+      "network_latency_ms": 50.0,
+      "num_changed_files": 10.0,
+      "num_contributors": 88.0,
+      "dependency_updates": 2.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 138.0,
+      "infra_cost_estimate": 5.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 9000.0,
+      "day_of_week": 0,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 44.72,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "High error count (99 errors)",
+        "Low test pass rate (21.0%)",
+        "Long build time (9000 sec)"
+      ],
+      "recommendations": [
+        "Investigate and fix build errors before promoting to next stage.",
+        "Review failing tests \u2014 improve stability before deployment."
+      ]
+    }
+  },
+  {
+    "id": "e72a0643-bfb0-4c95-9f29-1e3dba10117f",
+    "timestamp": "2026-04-08 15:16:27",
+    "inputs": {
+      "branch_type": "feature",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "push",
+      "build_duration_sec": 300.0,
+      "commit_frequency": 5.0,
+      "test_pass_rate": 85.0,
+      "code_coverage": 70.0,
+      "error_count": 0.0,
+      "warning_count": 5.0,
+      "build_queue_time_sec": 30.0,
+      "cpu_usage_pct": 50.0,
+      "memory_usage_pct": 55.0,
+      "network_latency_ms": 50.0,
+      "num_changed_files": 10.0,
+      "num_contributors": 3.0,
+      "dependency_updates": 2.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 120.0,
+      "infra_cost_estimate": 5.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 50.0,
+      "day_of_week": 0,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 42.16,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "be16d3d9-2fef-4df9-8833-ecfdcfe6013c",
+    "timestamp": "2026-03-25 11:40:16",
+    "inputs": {
+      "branch_type": "feature",
+      "pipeline_stage": "test",
+      "cloud_provider": "GCP",
+      "trigger_type": "pull_request",
+      "build_duration_sec": 420.0,
+      "commit_frequency": 4.0,
+      "test_pass_rate": 83.0,
+      "code_coverage": 66.0,
+      "error_count": 2.0,
+      "warning_count": 14.0,
+      "build_queue_time_sec": 55.0,
+      "cpu_usage_pct": 64.0,
+      "memory_usage_pct": 67.0,
+      "network_latency_ms": 110.0,
+      "num_changed_files": 30.0,
+      "num_contributors": 3.0,
+      "dependency_updates": 4.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 220.0,
+      "infra_cost_estimate": 8.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 2.0,
+      "artifact_size_mb": 180.0,
+      "day_of_week": 2,
+      "hour_of_day": 14
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 48.02,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "3e88f988-b074-4fd0-ba96-661c358bae83",
+    "timestamp": "2026-03-25 10:41:08",
+    "inputs": {
+      "branch_type": "main",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "pull_request",
+      "build_duration_sec": 185.0,
+      "commit_frequency": 6.0,
+      "test_pass_rate": 96.0,
+      "code_coverage": 84.0,
+      "error_count": 0.0,
+      "warning_count": 3.0,
+      "build_queue_time_sec": 14.0,
+      "cpu_usage_pct": 38.0,
+      "memory_usage_pct": 42.0,
+      "network_latency_ms": 32.0,
+      "num_changed_files": 8.0,
+      "num_contributors": 2.0,
+      "dependency_updates": 1.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 88.0,
+      "infra_cost_estimate": 3.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 48.0,
+      "day_of_week": 1,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 40.72,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "84426d2b-c3db-4ae1-96e1-18e42601a604",
+    "timestamp": "2026-03-18 12:24:55",
+    "inputs": {
+      "branch_type": "feature",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "push",
+      "build_duration_sec": 300.0,
+      "commit_frequency": 5.0,
+      "test_pass_rate": 85.0,
+      "code_coverage": 70.0,
+      "error_count": 0.0,
+      "warning_count": 5.0,
+      "build_queue_time_sec": 30.0,
+      "cpu_usage_pct": 50.0,
+      "memory_usage_pct": 55.0,
+      "network_latency_ms": 50.0,
+      "num_changed_files": 10.0,
+      "num_contributors": 3.0,
+      "dependency_updates": 2.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 120.0,
+      "infra_cost_estimate": 5.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 50.0,
+      "day_of_week": 0,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 42.16,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "a0b59712-52d0-432f-b53f-da82ae9107e1",
+    "timestamp": "2026-03-16 10:56:39",
+    "inputs": {
+      "branch_type": "feature",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "push",
+      "build_duration_sec": 300.0,
+      "commit_frequency": 5.0,
+      "test_pass_rate": 85.0,
+      "code_coverage": 70.0,
+      "error_count": 0.0,
+      "warning_count": 5.0,
+      "build_queue_time_sec": 30.0,
+      "cpu_usage_pct": 50.0,
+      "memory_usage_pct": 55.0,
+      "network_latency_ms": 50.0,
+      "num_changed_files": 10.0,
+      "num_contributors": 3.0,
+      "dependency_updates": 2.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 120.0,
+      "infra_cost_estimate": 5.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 50.0,
+      "day_of_week": 0,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 42.16,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "39655ceb-74ff-4a11-91c4-1925837287bb",
+    "timestamp": "2026-03-16 10:53:43",
+    "inputs": {
+      "branch_type": "hotfix",
+      "pipeline_stage": "integration",
+      "cloud_provider": "Azure",
+      "trigger_type": "scheduled",
+      "build_duration_sec": 500.0,
+      "commit_frequency": 15.0,
+      "test_pass_rate": 75.0,
+      "code_coverage": 49.0,
+      "error_count": 5.0,
+      "warning_count": 2.0,
+      "build_queue_time_sec": 42.0,
+      "cpu_usage_pct": 56.0,
+      "memory_usage_pct": 63.0,
+      "network_latency_ms": 32.0,
+      "num_changed_files": 8.0,
+      "num_contributors": 2.0,
+      "dependency_updates": 1.0,
+      "retry_count": 3.0,
+      "test_execution_time_sec": 99.0,
+      "infra_cost_estimate": 3.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 4.0,
+      "artifact_size_mb": 43.0,
+      "day_of_week": 1,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 1,
+      "label": "FAILURE",
+      "probability": 51.69,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "Insufficient code coverage (49.0%)",
+        "Multiple retries (3\u00d7)",
+        "Flaky tests detected (4)"
+      ],
+      "recommendations": [
+        "Increase test coverage to \u226570% before proceeding to deploy.",
+        "Fix flaky tests \u2014 a top predictor of pipeline instability.",
+        "Find root cause of retries to prevent cascading failures."
+      ]
+    }
+  },
+  {
+    "id": "413e9386-b5fb-4ba9-a428-33803f113b27",
+    "timestamp": "2026-03-16 10:46:57",
+    "inputs": {
+      "branch_type": "feature",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "push",
+      "build_duration_sec": 300.0,
+      "commit_frequency": 5.0,
+      "test_pass_rate": 85.0,
+      "code_coverage": 70.0,
+      "error_count": 0.0,
+      "warning_count": 5.0,
+      "build_queue_time_sec": 30.0,
+      "cpu_usage_pct": 50.0,
+      "memory_usage_pct": 55.0,
+      "network_latency_ms": 50.0,
+      "num_changed_files": 10.0,
+      "num_contributors": 3.0,
+      "dependency_updates": 2.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 120.0,
+      "infra_cost_estimate": 5.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 50.0,
+      "day_of_week": 0,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 42.16,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "6d5d8f95-b5ee-4742-bf91-fa00b35342ca",
+    "timestamp": "2026-03-15 23:30:46",
+    "inputs": {
+      "branch_type": "release",
+      "pipeline_stage": "deploy",
+      "cloud_provider": "AWS",
+      "trigger_type": "manual",
+      "build_duration_sec": 1600.0,
+      "commit_frequency": 2.0,
+      "test_pass_rate": 60.0,
+      "code_coverage": 46.0,
+      "error_count": 9.0,
+      "warning_count": 38.0,
+      "build_queue_time_sec": 230.0,
+      "cpu_usage_pct": 82.0,
+      "memory_usage_pct": 85.0,
+      "network_latency_ms": 560.0,
+      "num_changed_files": 85.0,
+      "num_contributors": 6.0,
+      "dependency_updates": 11.0,
+      "retry_count": 2.0,
+      "test_execution_time_sec": 850.0,
+      "infra_cost_estimate": 42.0,
+      "timeout_occurred": 1,
+      "flaky_test_count": 6.0,
+      "artifact_size_mb": 850.0,
+      "day_of_week": 5,
+      "hour_of_day": 23
+    },
+    "result": {
+      "prediction": 1,
+      "label": "FAILURE",
+      "probability": 58.62,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "High error count (9 errors)",
+        "Low test pass rate (60.0%)",
+        "Insufficient code coverage (46.0%)",
+        "High CPU utilization (82.0%)",
+        "Timeout event detected in this pipeline run",
+        "Multiple retries (2\u00d7)",
+        "Flaky tests detected (6)",
+        "High network latency (560 ms)",
+        "Many dependency updates (11)"
+      ],
+      "recommendations": [
+        "Investigate and fix build errors before promoting to next stage.",
+        "Review failing tests \u2014 improve stability before deployment.",
+        "Increase test coverage to \u226570% before proceeding to deploy.",
+        "Scale up compute resources or optimise CPU-heavy build steps.",
+        "Fix flaky tests \u2014 a top predictor of pipeline instability.",
+        "Find root cause of retries to prevent cascading failures.",
+        "Check network config; consider regional routing optimisation.",
+        "Review timeout thresholds and split long-running pipeline jobs."
+      ]
+    }
+  },
+  {
+    "id": "adcac23e-7b86-404a-bfe0-873c3e1d8e83",
+    "timestamp": "2026-03-15 23:30:19",
+    "inputs": {
+      "branch_type": "feature",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "push",
+      "build_duration_sec": 300.0,
+      "commit_frequency": 5.0,
+      "test_pass_rate": 85.0,
+      "code_coverage": 70.0,
+      "error_count": 0.0,
+      "warning_count": 5.0,
+      "build_queue_time_sec": 30.0,
+      "cpu_usage_pct": 50.0,
+      "memory_usage_pct": 55.0,
+      "network_latency_ms": 50.0,
+      "num_changed_files": 10.0,
+      "num_contributors": 3.0,
+      "dependency_updates": 2.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 120.0,
+      "infra_cost_estimate": 5.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 50.0,
+      "day_of_week": 0,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 42.16,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "0e948848-a852-429a-a3eb-a482f8127a11",
+    "timestamp": "2026-03-15 23:29:20",
+    "inputs": {
+      "branch_type": "hotfix",
+      "pipeline_stage": "deploy",
+      "cloud_provider": "On-Prem",
+      "trigger_type": "manual",
+      "build_duration_sec": 2600.0,
+      "commit_frequency": 1.0,
+      "test_pass_rate": 44.0,
+      "code_coverage": 31.0,
+      "error_count": 17.0,
+      "warning_count": 62.0,
+      "build_queue_time_sec": 360.0,
+      "cpu_usage_pct": 89.0,
+      "memory_usage_pct": 91.0,
+      "network_latency_ms": 980.0,
+      "num_changed_files": 130.0,
+      "num_contributors": 8.0,
+      "dependency_updates": 15.0,
+      "retry_count": 3.0,
+      "test_execution_time_sec": 1300.0,
+      "infra_cost_estimate": 75.0,
+      "timeout_occurred": 1,
+      "flaky_test_count": 10.0,
+      "artifact_size_mb": 1400.0,
+      "day_of_week": 6,
+      "hour_of_day": 2
+    },
+    "result": {
+      "prediction": 1,
+      "label": "FAILURE",
+      "probability": 59.29,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "High error count (17 errors)",
+        "Low test pass rate (44.0%)",
+        "Insufficient code coverage (31.0%)",
+        "High CPU utilization (89.0%)",
+        "High memory usage (91.0%)",
+        "Timeout event detected in this pipeline run",
+        "Multiple retries (3\u00d7)",
+        "Flaky tests detected (10)",
+        "High network latency (980 ms)",
+        "Long build time (2600 sec)",
+        "Many dependency updates (15)"
+      ],
+      "recommendations": [
+        "Investigate and fix build errors before promoting to next stage.",
+        "Review failing tests \u2014 improve stability before deployment.",
+        "Increase test coverage to \u226570% before proceeding to deploy.",
+        "Scale up compute resources or optimise CPU-heavy build steps.",
+        "Investigate memory leaks or increase agent memory allocation.",
+        "Fix flaky tests \u2014 a top predictor of pipeline instability.",
+        "Find root cause of retries to prevent cascading failures.",
+        "Check network config; consider regional routing optimisation.",
+        "Review timeout thresholds and split long-running pipeline jobs."
+      ]
+    }
+  },
+  {
+    "id": "17870f40-87a2-4201-8d48-d76c55be3ef2",
+    "timestamp": "2026-03-15 23:29:12",
+    "inputs": {
+      "branch_type": "release",
+      "pipeline_stage": "build",
+      "cloud_provider": "Azure",
+      "trigger_type": "pull_request",
+      "build_duration_sec": 351.0,
+      "commit_frequency": 4.0,
+      "test_pass_rate": 90.0,
+      "code_coverage": 75.0,
+      "error_count": 0.0,
+      "warning_count": 2.0,
+      "build_queue_time_sec": 35.0,
+      "cpu_usage_pct": 72.0,
+      "memory_usage_pct": 50.0,
+      "network_latency_ms": 80.0,
+      "num_changed_files": 19.0,
+      "num_contributors": 2.0,
+      "dependency_updates": 2.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 112.0,
+      "infra_cost_estimate": 4.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 2.0,
+      "artifact_size_mb": 113.0,
+      "day_of_week": 2,
+      "hour_of_day": 17
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 41.86,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "d0ac7c3e-1f75-4784-9922-3bf4a325e8a5",
+    "timestamp": "2026-03-15 23:28:49",
+    "inputs": {
+      "branch_type": "main",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "pull_request",
+      "build_duration_sec": 185.0,
+      "commit_frequency": 6.0,
+      "test_pass_rate": 96.0,
+      "code_coverage": 84.0,
+      "error_count": 0.0,
+      "warning_count": 3.0,
+      "build_queue_time_sec": 14.0,
+      "cpu_usage_pct": 38.0,
+      "memory_usage_pct": 42.0,
+      "network_latency_ms": 32.0,
+      "num_changed_files": 8.0,
+      "num_contributors": 2.0,
+      "dependency_updates": 1.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 88.0,
+      "infra_cost_estimate": 3.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 48.0,
+      "day_of_week": 1,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 40.72,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "9180934f-00b5-4716-9b1a-9cdfe9de266f",
+    "timestamp": "2026-03-15 23:26:20",
+    "inputs": {
+      "branch_type": "feature",
+      "pipeline_stage": "test",
+      "cloud_provider": "GCP",
+      "trigger_type": "pull_request",
+      "build_duration_sec": 420.0,
+      "commit_frequency": 4.0,
+      "test_pass_rate": 83.0,
+      "code_coverage": 66.0,
+      "error_count": 2.0,
+      "warning_count": 14.0,
+      "build_queue_time_sec": 55.0,
+      "cpu_usage_pct": 64.0,
+      "memory_usage_pct": 67.0,
+      "network_latency_ms": 110.0,
+      "num_changed_files": 30.0,
+      "num_contributors": 3.0,
+      "dependency_updates": 4.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 220.0,
+      "infra_cost_estimate": 8.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 2.0,
+      "artifact_size_mb": 180.0,
+      "day_of_week": 2,
+      "hour_of_day": 14
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 48.02,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "47a49002-b1e4-45bb-8f21-21ab857836fe",
+    "timestamp": "2026-03-15 23:26:14",
+    "inputs": {
+      "branch_type": "feature",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "push",
+      "build_duration_sec": 300.0,
+      "commit_frequency": 5.0,
+      "test_pass_rate": 20.0,
+      "code_coverage": 70.0,
+      "error_count": 0.0,
+      "warning_count": 5.0,
+      "build_queue_time_sec": 30.0,
+      "cpu_usage_pct": 50.0,
+      "memory_usage_pct": 55.0,
+      "network_latency_ms": 50.0,
+      "num_changed_files": 10.0,
+      "num_contributors": 3.0,
+      "dependency_updates": 2.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 120.0,
+      "infra_cost_estimate": 5.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 50.0,
+      "day_of_week": 0,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 42.16,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "Low test pass rate (20.0%)"
+      ],
+      "recommendations": [
+        "Review failing tests \u2014 improve stability before deployment."
+      ]
+    }
+  },
+  {
+    "id": "f4cf8564-9f50-4d1d-a245-c18838c86aeb",
+    "timestamp": "2026-03-15 23:26:05",
+    "inputs": {
+      "branch_type": "feature",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "push",
+      "build_duration_sec": 300.0,
+      "commit_frequency": 5.0,
+      "test_pass_rate": 85.0,
+      "code_coverage": 70.0,
+      "error_count": 0.0,
+      "warning_count": 5.0,
+      "build_queue_time_sec": 30.0,
+      "cpu_usage_pct": 50.0,
+      "memory_usage_pct": 55.0,
+      "network_latency_ms": 50.0,
+      "num_changed_files": 10.0,
+      "num_contributors": 3.0,
+      "dependency_updates": 2.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 120.0,
+      "infra_cost_estimate": 5.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 50.0,
+      "day_of_week": 0,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 42.16,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "618734ac-eda0-4dac-8980-3641ec4fee4a",
+    "timestamp": "2026-03-15 23:22:36",
+    "inputs": {
+      "branch_type": "main",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "pull_request",
+      "build_duration_sec": 185.0,
+      "commit_frequency": 6.0,
+      "test_pass_rate": 96.0,
+      "code_coverage": 84.0,
+      "error_count": 0.0,
+      "warning_count": 3.0,
+      "build_queue_time_sec": 14.0,
+      "cpu_usage_pct": 38.0,
+      "memory_usage_pct": 42.0,
+      "network_latency_ms": 32.0,
+      "num_changed_files": 8.0,
+      "num_contributors": 2.0,
+      "dependency_updates": 1.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 88.0,
+      "infra_cost_estimate": 3.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 48.0,
+      "day_of_week": 1,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 40.72,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "080c906a-a739-4044-a685-c667ff72c8cc",
+    "timestamp": "2026-03-15 23:16:26",
+    "inputs": {
+      "branch_type": "main",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "pull_request",
+      "build_duration_sec": 185.0,
+      "commit_frequency": 6.0,
+      "test_pass_rate": 96.0,
+      "code_coverage": 84.0,
+      "error_count": 0.0,
+      "warning_count": 3.0,
+      "build_queue_time_sec": 14.0,
+      "cpu_usage_pct": 38.0,
+      "memory_usage_pct": 42.0,
+      "network_latency_ms": 32.0,
+      "num_changed_files": 8.0,
+      "num_contributors": 2.0,
+      "dependency_updates": 1.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 88.0,
+      "infra_cost_estimate": 3.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 48.0,
+      "day_of_week": 1,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 40.72,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "3ba8bf16-6383-4b04-b86a-4298fa77c221",
+    "timestamp": "2026-03-15 23:15:58",
+    "inputs": {
+      "branch_type": "feature",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "push",
+      "build_duration_sec": 300.0,
+      "commit_frequency": 5.0,
+      "test_pass_rate": 85.0,
+      "code_coverage": 70.0,
+      "error_count": 0.0,
+      "warning_count": 5.0,
+      "build_queue_time_sec": 30.0,
+      "cpu_usage_pct": 50.0,
+      "memory_usage_pct": 55.0,
+      "network_latency_ms": 50.0,
+      "num_changed_files": 10.0,
+      "num_contributors": 3.0,
+      "dependency_updates": 2.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 120.0,
+      "infra_cost_estimate": 5.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 50.0,
+      "day_of_week": 0,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 42.16,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "a4a1efef-f240-4b41-b6bd-52fb642df8f3",
+    "timestamp": "2026-03-15 23:11:36",
+    "inputs": {
+      "branch_type": "main",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "pull_request",
+      "build_duration_sec": 185.0,
+      "commit_frequency": 6.0,
+      "test_pass_rate": 96.0,
+      "code_coverage": 84.0,
+      "error_count": 0.0,
+      "warning_count": 3.0,
+      "build_queue_time_sec": 14.0,
+      "cpu_usage_pct": 38.0,
+      "memory_usage_pct": 42.0,
+      "network_latency_ms": 32.0,
+      "num_changed_files": 8.0,
+      "num_contributors": 2.0,
+      "dependency_updates": 1.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 88.0,
+      "infra_cost_estimate": 3.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 48.0,
+      "day_of_week": 1,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 40.72,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "824c62d2-7935-4872-9aaf-09fc1be48d75",
+    "timestamp": "2026-03-15 23:11:25",
+    "inputs": {
+      "branch_type": "feature",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "push",
+      "build_duration_sec": 300.0,
+      "commit_frequency": 5.0,
+      "test_pass_rate": 85.0,
+      "code_coverage": 70.0,
+      "error_count": 0.0,
+      "warning_count": 5.0,
+      "build_queue_time_sec": 30.0,
+      "cpu_usage_pct": 50.0,
+      "memory_usage_pct": 55.0,
+      "network_latency_ms": 50.0,
+      "num_changed_files": 10.0,
+      "num_contributors": 3.0,
+      "dependency_updates": 2.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 120.0,
+      "infra_cost_estimate": 5.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 50.0,
+      "day_of_week": 0,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 42.16,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "0708e59e-6f9f-4594-950b-c4bb059609cc",
+    "timestamp": "2026-03-15 23:03:56",
+    "inputs": {
+      "branch_type": "main",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "pull_request",
+      "build_duration_sec": 185.0,
+      "commit_frequency": 6.0,
+      "test_pass_rate": 96.0,
+      "code_coverage": 84.0,
+      "error_count": 0.0,
+      "warning_count": 3.0,
+      "build_queue_time_sec": 14.0,
+      "cpu_usage_pct": 38.0,
+      "memory_usage_pct": 42.0,
+      "network_latency_ms": 32.0,
+      "num_changed_files": 8.0,
+      "num_contributors": 2.0,
+      "dependency_updates": 1.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 88.0,
+      "infra_cost_estimate": 3.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 48.0,
+      "day_of_week": 1,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 40.72,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "8538886c-e57b-4520-b4a7-fbd221c5f3dc",
+    "timestamp": "2026-03-15 23:03:49",
+    "inputs": {
+      "branch_type": "main",
+      "pipeline_stage": "build",
+      "cloud_provider": "AWS",
+      "trigger_type": "pull_request",
+      "build_duration_sec": 185.0,
+      "commit_frequency": 6.0,
+      "test_pass_rate": 96.0,
+      "code_coverage": 84.0,
+      "error_count": 0.0,
+      "warning_count": 3.0,
+      "build_queue_time_sec": 14.0,
+      "cpu_usage_pct": 38.0,
+      "memory_usage_pct": 42.0,
+      "network_latency_ms": 32.0,
+      "num_changed_files": 8.0,
+      "num_contributors": 2.0,
+      "dependency_updates": 1.0,
+      "retry_count": 0.0,
+      "test_execution_time_sec": 88.0,
+      "infra_cost_estimate": 3.0,
+      "timeout_occurred": 0,
+      "flaky_test_count": 0.0,
+      "artifact_size_mb": 48.0,
+      "day_of_week": 1,
+      "hour_of_day": 10
+    },
+    "result": {
+      "prediction": 0,
+      "label": "SUCCESS",
+      "probability": 40.72,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "All pipeline metrics within healthy thresholds \u2713"
+      ],
+      "recommendations": [
+        "Pipeline health is excellent \u2014 safe to proceed with deployment."
+      ]
+    }
+  },
+  {
+    "id": "0664da16-7bd6-4709-82a9-72f2a1949de0",
+    "timestamp": "2026-03-15 23:03:40",
+    "inputs": {
+      "branch_type": "hotfix",
+      "pipeline_stage": "deploy",
+      "cloud_provider": "On-Prem",
+      "trigger_type": "manual",
+      "build_duration_sec": 2600.0,
+      "commit_frequency": 1.0,
+      "test_pass_rate": 44.0,
+      "code_coverage": 31.0,
+      "error_count": 17.0,
+      "warning_count": 62.0,
+      "build_queue_time_sec": 360.0,
+      "cpu_usage_pct": 89.0,
+      "memory_usage_pct": 91.0,
+      "network_latency_ms": 980.0,
+      "num_changed_files": 130.0,
+      "num_contributors": 8.0,
+      "dependency_updates": 15.0,
+      "retry_count": 3.0,
+      "test_execution_time_sec": 1300.0,
+      "infra_cost_estimate": 75.0,
+      "timeout_occurred": 1,
+      "flaky_test_count": 10.0,
+      "artifact_size_mb": 1400.0,
+      "day_of_week": 6,
+      "hour_of_day": 2
+    },
+    "result": {
+      "prediction": 1,
+      "label": "FAILURE",
+      "probability": 59.29,
+      "risk_level": "MEDIUM",
+      "risk_color": "#F6AD55",
+      "risk_factors": [
+        "High error count (17 errors)",
+        "Low test pass rate (44.0%)",
+        "Insufficient code coverage (31.0%)",
+        "High CPU utilization (89.0%)",
+        "High memory usage (91.0%)",
+        "Timeout event detected in this pipeline run",
+        "Multiple retries (3\u00d7)",
+        "Flaky tests detected (10)",
+        "High network latency (980 ms)",
+        "Long build time (2600 sec)",
+        "Many dependency updates (15)"
+      ],
+      "recommendations": [
+        "Investigate and fix build errors before promoting to next stage.",
+        "Review failing tests \u2014 improve stability before deployment.",
+        "Increase test coverage to \u226570% before proceeding to deploy.",
+        "Scale up compute resources or optimise CPU-heavy build steps.",
+        "Investigate memory leaks or increase agent memory allocation.",
+        "Fix flaky tests \u2014 a top predictor of pipeline instability.",
+        "Find root cause of retries to prevent cascading failures.",
+        "Check network config; consider regional routing optimisation.",
+        "Review timeout thresholds and split long-running pipeline jobs."
+      ]
+    }
+  }
+]

@@ -1,0 +1,129 @@
+/* ─── PipeGuard AI — Global Stylesheet ──────────────────── */
+/* Fonts: Exo 2 (headings — futuristic/tech) + Nunito (body — clean/readable) */
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800;900&family=Nunito:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --blue:    #1E88E5;
+  --blue-d:  #0D6EBF;
+  --green:   #00C853;
+  --green-d: #00A844;
+  --teal:    #00BCD4;
+  --dark:    #1A2744;
+  --mid:     #4A5568;
+  --light:   #718096;
+  --bg:      #F0F9FF;
+  --white:   #FFFFFF;
+  --border:  #E8F0FE;
+  --shadow:  0 4px 20px rgba(30,136,229,0.10);
+  --radius:  16px;
+}
+
+*, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+
+html { scroll-behavior:smooth; }
+
+body {
+  font-family:'Nunito', sans-serif;
+  background:var(--bg);
+  color:var(--dark);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+
+.container {
+  max-width:1220px;
+  margin:0 auto;
+  padding:0 24px;
+}
+
+/* ─── NAVBAR ───────────────────────────────────────────── */
+.navbar {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  padding:14px 0;
+  background:rgba(255,255,255,0.90);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid rgba(30,136,229,0.10);
+  box-shadow:0 2px 20px rgba(30,136,229,0.08);
+  transition:all 0.3s ease;
+}
+.navbar.scrolled {
+  padding:10px 0;
+  background:rgba(255,255,255,0.97);
+  box-shadow:0 4px 28px rgba(30,136,229,0.12);
+}
+.nav-inner {
+  display:flex; align-items:center; gap:32px;
+}
+.nav-logo {
+  display:flex; align-items:center; gap:10px;
+  font-family:'Exo 2',sans-serif; font-weight:800; font-size:1.25rem;
+  color:var(--dark); text-decoration:none;
+}
+
+.logo-ai {
+  background:linear-gradient(135deg,var(--blue),var(--green));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.nav-links {
+  display:flex; gap:8px; margin-left:auto;
+}
+.nav-link {
+  padding:8px 18px; border-radius:10px;
+  font-size:14px; font-weight:600; color:var(--mid);
+  text-decoration:none; transition:all 0.2s ease;
+}
+.nav-link:hover { background:#EBF5FF; color:var(--blue); }
+.nav-link.active { background:linear-gradient(135deg,rgba(30,136,229,0.1),rgba(0,200,83,0.08)); color:var(--blue); }
+.nav-cta {
+  padding:10px 22px; border-radius:10px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-d));
+  color:white; font-size:13px; font-weight:700;
+  text-decoration:none;
+  box-shadow:0 4px 14px rgba(30,136,229,0.30);
+  transition:all 0.2s ease;
+  margin-left:8px;
+}
+.nav-cta:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(30,136,229,0.40); }
+
+/* ─── HERO GRID ─────────────────────────────────────────── */
+.hero-grid {
+  display:flex; align-items:center; gap:60px;
+  padding:120px 0 80px;
+}
+@keyframes fadeInUp {
+  from { opacity:0; transform:translateY(30px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ─── TEXT CENTER ──────────────────────────────────────── */
+.text-center { text-align:center; }
+.text-center .section-sub { margin:0 auto; }
+
+/* ─── FOOTER ───────────────────────────────────────────── */
+.footer {
+  background:#1A2744; padding:32px 0;
+}
+.footer-inner {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+}
+.footer .nav-logo { color:white; }
+.footer .logo-ai { -webkit-text-fill-color:transparent; }
+
+/* ─── SCROLLBAR ─────────────────────────────────────────── */
+::-webkit-scrollbar { width:6px; }
+::-webkit-scrollbar-track { background:#F0F4F8; }
+::-webkit-scrollbar-thumb { background:linear-gradient(var(--blue),var(--green)); border-radius:3px; }
+
+/* ─── SELECTION ─────────────────────────────────────────── */
+::selection { background:rgba(30,136,229,0.2); }
+
+/* ─── RESPONSIVE ────────────────────────────────────────── */
+@media(max-width:1024px) {
+  .hero-grid { flex-direction:column; padding:100px 0 60px; }
+  .hero-right { width:100%; }
+}
+@media(max-width:640px) {
+  .nav-links { display:none; }
+  .hero-stats { flex-wrap:wrap; gap:20px; }
+}
